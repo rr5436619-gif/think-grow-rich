@@ -77,6 +77,13 @@ nav button.active{color:var(--gold2)}
 .modal .box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;max-width:380px;width:100%}
 .quote{font-size:15px;color:var(--gold2);font-weight:600}
 .steps-hill li{margin:6px 22px 6px 0}
+.trial{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.trial a{color:var(--gold2);font-weight:700;margin-inline-start:auto;cursor:pointer}
+.buy{display:block;text-align:center;text-decoration:none;font-weight:800;border-radius:12px;padding:12px 16px;background:var(--gold);color:#1a1408;margin-top:12px}
+.keyrow{display:flex;gap:8px;margin-top:8px}.keyrow input{direction:ltr;text-align:left}
+#lock{position:fixed;inset:0;background:var(--bg);z-index:60;overflow:auto;display:none;padding:30px 14px}
+#lock.show{display:block}
+.ok{color:var(--green)}.bad{color:var(--red)}
 .empty{color:var(--muted);font-size:14px;text-align:center;padding:10px}
 </style>
 </head>
@@ -90,6 +97,7 @@ nav button.active{color:var(--gold2)}
   <button class="ghost small" onclick="go('settings')">⚙️</button>
 </header>
 
+<div class="wrap"><div class="trial" id="trialBar" style="display:none"></div></div>
 <main class="wrap">
 
 <!-- ===== الرئيسية ===== -->
@@ -146,11 +154,11 @@ nav button.active{color:var(--gold2)}
     <label>1. المبلغ الذي تريده</label>
     <div class="row">
       <input id="gAmount" type="number" inputmode="decimal" placeholder="مثال: 100000" style="flex:2">
-      <select id="gCur" style="flex:1"><option>€</option><option>$</option><option>ل.س</option><option>د.ك</option></select>
+      <select id="gCur" style="flex:1"><option>€</option><option>$</option><option>ر.س</option><option>د.إ</option><option>د.ك</option><option>ر.ق</option><option>ر.ع</option><option>د.ب</option><option>ج.م</option><option>د.أ</option><option>ل.س</option></select>
     </div>
 
     <label>2. ماذا ستقدّم مقابل هذا المال؟</label>
-    <textarea id="gGive" placeholder="مثال: سأوسّع شبكة توزيع سونه ماركت وأخدم 100 متجر بجودة وأمانة"></textarea>
+    <textarea id="gGive" placeholder="مثال: سأقدّم خدمة أو منتجاً يحل مشكلة حقيقية لـ 100 عميل بجودة وأمانة"></textarea>
 
     <label>3. الموعد النهائي</label>
     <input id="gDate" type="date">
@@ -193,7 +201,7 @@ nav button.active{color:var(--gold2)}
     <p class="muted">قسّم هدفك إلى خطوات صغيرة لها مواعيد.</p>
     <div id="stepsList" style="margin-top:8px"></div>
     <label>خطوة جديدة</label>
-    <input id="newStep" placeholder="مثال: التواصل مع 10 متاجر جديدة في روستوك">
+    <input id="newStep" placeholder="مثال: التواصل مع 10 عملاء جدد هذا الأسبوع">
     <div class="row" style="margin-top:8px">
       <input id="newStepDate" type="date" style="flex:1">
       <button onclick="addStep()">＋ أضف</button>
@@ -248,6 +256,7 @@ nav button.active{color:var(--gold2)}
 
 <!-- ===== الإعدادات ===== -->
 <section id="v-settings" class="view">
+  <div class="card" id="subCard"></div>
   <div class="card">
     <h2>💾 النسخ الاحتياطي</h2>
     <p class="muted">بياناتك محفوظة في هذا المتصفح فقط. انسخها واحفظها في مكان آمن، أو انقلها إلى جهاز آخر.</p>
@@ -261,7 +270,7 @@ nav button.active{color:var(--gold2)}
     <button class="full danger" onclick="askReset()">احذف كل شيء وابدأ من جديد</button>
   </div>
   <div class="card">
-    <p class="muted">تطبيق شخصي مبني على أفكار كتاب نابليون هيل «فكّر تصبح غنياً» (1937). النصوص مكتوبة بأسلوب مبسّط وليست منقولة من الكتاب.</p>
+    <p class="muted">تطبيق مبني على أفكار كتاب نابليون هيل «فكّر تصبح غنياً» (1937). النصوص مكتوبة بأسلوب مبسّط وليست منقولة من الكتاب. أداة تعليمية للتنظيم والتحفيز، لا تقدّم نصائح استثمارية ولا تضمن أي دخل.</p><p class="muted" style="margin-top:8px;font-size:13px">بياناتك تبقى على جهازك فقط ولا تُرسل إلى أي خادم.<br>© 2026 Rabie — جميع الحقوق محفوظة · الدفع عبر Polar (Merchant of Record)</p>
   </div>
 </section>
 
@@ -275,6 +284,15 @@ nav button.active{color:var(--gold2)}
   <button data-v="fears" onclick="go('fears')"><span class="ic">👻</span>المخاوف</button>
 </nav>
 
+<div id="lock"><div style="max-width:520px;margin:0 auto">
+  <div class="card" style="text-align:center">
+    <div style="font-size:44px">🔒</div>
+    <h2 style="font-size:20px">انتهت فترة التجربة المجانية</h2>
+    <p class="muted">بياناتك محفوظة كما هي على جهازك. اشترك لتكمل الطريق نحو هدفك.</p>
+  </div>
+  <div class="card" id="lockSub"></div>
+  <div class="card"><h2>💾 بياناتك لك دائماً</h2><p class="muted">يمكنك نسخ بياناتك في أي وقت حتى بدون اشتراك.</p><button class="ghost full" onclick="exportData()">📋 انسخ بياناتي</button></div>
+</div></div>
 <div class="toast" id="toast"></div>
 <div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
 
@@ -466,11 +484,65 @@ function importData(){
 function askReset(){ modal('<h2 style="margin-bottom:8px">متأكد؟</h2><p class="muted">سيُحذف هدفك وخطتك وكل سجلّاتك من هذا الجهاز.</p><div class="row" style="margin-top:14px"><button class="danger" style="flex:1" onclick="doReset()">نعم، احذف</button><button class="ghost" style="flex:1" onclick="closeModal()">إلغاء</button></div>'); }
 function doReset(){ S=blank(); save(); closeModal(); go('home'); toast('بدأت من جديد'); }
 
+/* ================= الاشتراك ================= */
+const BUY_URL='https://buy.polar.sh/polar_cl_LSdNPmteOAcDJHqUw34SCIHLPk1fXQXqts0Qx3pBS6B';
+const ORG_ID='1f421f53-8933-4f0c-8958-b93486fba166';
+const TRIAL_DAYS=7, RECHECK=3*864e5, GRACE=10*864e5, LKEY='tgr_lic';
+let L={start:Date.now(),key:'',ok:false,checked:0,okAt:0};
+try{ const r=localStorage.getItem(LKEY); if(r) L=Object.assign(L,JSON.parse(r)); }catch(e){}
+function saveL(){ try{ localStorage.setItem(LKEY,JSON.stringify(L)); }catch(e){} }
+saveL();
+function trialLeft(){ return Math.max(0, Math.ceil((L.start+TRIAL_DAYS*864e5-Date.now())/864e5)); }
+function hasSub(){ return L.ok && L.key && (Date.now()-L.okAt) < GRACE; }
+function allowed(){ return hasSub() || trialLeft()>0; }
+async function checkKey(k){
+  const r=await fetch('https://api.polar.sh/v1/customer-portal/license-keys/validate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:k,organization_id:ORG_ID})});
+  if(r.status===404||r.status===422||r.status===400) return false;
+  if(!r.ok) throw new Error('net');
+  const j=await r.json(); return j.status==='granted';
+}
+function subHtml(){
+  if(hasSub()) return `<h2>👑 اشتراكك مفعّل</h2><p class="muted">شكراً لك! المفتاح: <span style="direction:ltr;display:inline-block">${esc(L.key.slice(0,8))}…</span></p><button class="ghost small" style="margin-top:8px" onclick="removeKey()">إزالة المفتاح من هذا الجهاز</button>`;
+  const tl=trialLeft();
+  return `<h2>👑 اشترك في «فكّر تصبح غنياً»</h2>
+  <p class="muted">${tl>0?`أنت في التجربة المجانية — باقٍ <b class="ok">${tl}</b> ${tl===1?'يوم':'أيام'}.`:'انتهت تجربتك المجانية (7 أيام).'}</p>
+  <p style="margin-top:6px">كل ميزات التطبيق بـ <b style="color:var(--gold)">4.99$ شهرياً</b>. يمكنك إلغاء الاشتراك في أي وقت.</p>
+  <a class="buy" href="${BUY_URL}" target="_blank" rel="noopener">اشترك الآن 🔓</a>
+  <p class="muted" style="font-size:13px;margin-top:12px">بعد الدفع يصلك <b>مفتاح الاشتراك</b> (يبدأ بـ TGR) على بريدك الإلكتروني. ألصقه هنا:</p>
+  <div class="keyrow"><input class="keyIn" placeholder="TGR-XXXX-XXXX" autocomplete="off"><button onclick="activate(this)">تفعيل</button></div>
+  <p class="muted keyMsg" style="font-size:13px;margin-top:6px"></p>`;
+}
+async function activate(btn){
+  const box=btn.closest('.card'), k=box.querySelector('.keyIn').value.trim(), msg=box.querySelector('.keyMsg');
+  if(!/^TGR-/i.test(k)){ msg.innerHTML='<span class="bad">المفتاح يجب أن يبدأ بـ TGR</span>'; return; }
+  btn.disabled=true; msg.textContent='جارٍ التحقق…';
+  try{ const ok=await checkKey(k);
+    if(ok){ L.key=k; L.ok=true; L.okAt=L.checked=Date.now(); saveL(); toast('تم تفعيل اشتراكك 👑'); applyAccess(); }
+    else msg.innerHTML='<span class="bad">المفتاح غير صالح أو انتهى الاشتراك. تأكد من المفتاح أو جدّد اشتراكك.</span>';
+  }catch(e){ msg.innerHTML='<span class="bad">تعذّر الاتصال. تأكد من الإنترنت وحاول مرة أخرى.</span>'; }
+  btn.disabled=false;
+}
+function removeKey(){ L.key=''; L.ok=false; saveL(); applyAccess(); }
+function applyAccess(){
+  const tl=trialLeft(), sub=hasSub(), bar=$('trialBar');
+  if(!sub && tl>0){ bar.style.display='flex'; bar.innerHTML=`🎁 تجربة مجانية: باقٍ ${tl} ${tl===1?'يوم':'أيام'}<a onclick="go('settings')">اشترك</a>`; }
+  else bar.style.display='none';
+  $('subCard').innerHTML=subHtml();
+  if(allowed()) $('lock').classList.remove('show');
+  else { $('lockSub').innerHTML=subHtml(); $('lock').classList.add('show'); }
+}
+async function recheck(){
+  if(!L.key || Date.now()-L.checked < RECHECK) return;
+  try{ const ok=await checkKey(L.key); L.checked=Date.now(); if(ok){L.ok=true;L.okAt=Date.now();} else L.ok=false; saveL(); applyAccess(); }catch(e){}
+}
+
 /* ================= التشغيل ================= */
 function currentView(){ const a=document.querySelector('.view.active'); return a?a.id.slice(2):'home'; }
 function render(v){ ({home:renderHome,goal:renderGoal,principles:renderPrinciples,plan:renderPlan,fears:renderFears}[v]||(()=>{}))(); }
 $('today').textContent = new Date().toLocaleDateString('ar-SY-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 go(location.hash.slice(1)||'home');
+applyAccess(); recheck();
+if(new URLSearchParams(location.search).get('paid')){ history.replaceState(null,'',location.pathname+location.hash); go('settings'); toast('✅ شكراً لاشتراكك! انسخ المفتاح من بريدك وألصقه هنا'); }
 </script>
 </body>
 </html>

@@ -1,0 +1,24 @@
+# Makes App Store screenshots (iPhone 6.9", 1320x2868) in Arabic, English and German.
+# Run: Actions -> "App Store screenshots" -> Run workflow, then download the "screenshots" file.
+name: App Store screenshots
+
+on: workflow_dispatch
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fonts and Playwright
+        run: |
+          sudo apt-get update && sudo apt-get install -y fonts-noto-color-emoji
+          mkdir -p ios/App/www/fonts
+          curl -fsSL -o ios/App/www/fonts/Cairo.ttf "https://github.com/google/fonts/raw/main/ofl/cairo/Cairo%5Bslnt%2Cwght%5D.ttf"
+          python3 ios/build_web.py
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - run: python3 ios/screenshots/make_screenshots.py ios/App/www/index.html out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: out

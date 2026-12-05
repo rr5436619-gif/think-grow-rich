@@ -2,11 +2,13 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14110b">
 <title>فكّر تصبح غنياً</title>
+<!--FONTS_START-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<!--FONTS_END-->
 <style>
 :root{
   --bg:#14110b; --card:#1f1a12; --card2:#2a2318; --line:#3a3122;
@@ -16,7 +18,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--bg);color:var(--text);font-family:'Cairo',system-ui,sans-serif;font-size:16px;line-height:1.6}
 body{padding-bottom:84px;min-height:100vh}
-header{padding:18px 16px 8px;display:flex;align-items:center;justify-content:space-between}
+header{padding:calc(18px + env(safe-area-inset-top)) 16px 8px;display:flex;align-items:center;justify-content:space-between}
 header h1{font-size:20px;font-weight:800;color:var(--gold2)}
 header small{color:var(--muted);font-size:13px}
 .wrap{max-width:640px;margin:0 auto;padding:0 14px}
@@ -46,7 +48,7 @@ button.done{background:var(--green);color:#0d2416}
 .check.is-done .t{text-decoration:line-through;color:var(--muted)}
 .bar{height:10px;background:var(--card2);border-radius:6px;overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:6px;transition:width .3s}
-.statement{background:var(--card2);border-right:4px solid var(--gold);border-radius:10px;padding:14px;white-space:pre-wrap;font-size:16px;line-height:1.9}
+.statement{background:var(--card2);border-inline-start:4px solid var(--gold);border-radius:10px;padding:14px;white-space:pre-wrap;font-size:16px;line-height:1.9}
 .pr{cursor:pointer}
 .pr .head{display:flex;align-items:center;gap:10px}
 .num{width:34px;height:34px;border-radius:50%;background:var(--card2);color:var(--gold);display:grid;place-items:center;font-weight:800;flex:none}
@@ -76,7 +78,7 @@ nav button.active{color:var(--gold2)}
 .modal.show{display:flex}
 .modal .box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;max-width:380px;width:100%}
 .quote{font-size:15px;color:var(--gold2);font-weight:600}
-.steps-hill li{margin:6px 22px 6px 0}
+.steps-hill li{margin:6px 0;margin-inline-start:22px}
 .trial{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
 .trial a{color:var(--gold2);font-weight:700;margin-inline-start:auto;cursor:pointer}
 .buy{display:block;text-align:center;text-decoration:none;font-weight:800;border-radius:12px;padding:12px 16px;background:var(--gold);color:#1a1408;margin-top:12px}
@@ -85,220 +87,381 @@ nav button.active{color:var(--gold2)}
 #lock.show{display:block}
 .ok{color:var(--green)}.bad{color:var(--red)}
 .empty{color:var(--muted);font-size:14px;text-align:center;padding:10px}
+.langs{display:flex;gap:8px;margin-top:8px}
+.langs button{flex:1}
+.langs button:not(.on){background:transparent;color:var(--gold2);border:1px solid var(--line)}
+[dir=ltr] .num{font-family:inherit}
 </style>
 </head>
 <body>
 
 <header class="wrap">
   <div>
-    <h1>فكّر تصبح غنياً</h1>
+    <h1 id="appTitle"></h1>
     <small id="today"></small>
   </div>
-  <button class="ghost small" onclick="go('settings')">⚙️</button>
+  <button class="ghost small" onclick="go('settings')" aria-label="settings">⚙️</button>
 </header>
 
 <div class="wrap"><div class="trial" id="trialBar" style="display:none"></div></div>
 <main class="wrap">
 
-<!-- ===== الرئيسية ===== -->
+<!-- ===== Home ===== -->
 <section id="v-home" class="view active">
   <div class="card" id="goalSummary"></div>
 
   <div class="grid2">
-    <div class="stat"><b id="streak">0</b><span>أيام متتالية</span></div>
-    <div class="stat"><b id="countdown">—</b><span>يوماً حتى الموعد</span></div>
+    <div class="stat"><b id="streak">0</b><span data-i="streakLbl"></span></div>
+    <div class="stat"><b id="countdown">—</b><span data-i="daysLeftLbl"></span></div>
   </div>
 
   <div class="card">
-    <h2>🔁 الإيحاء الذاتي اليوم</h2>
-    <p class="muted">اقرأ بيانك بصوت عالٍ مرتين: عند الاستيقاظ وقبل النوم، وتخيّل المال بين يديك.</p>
+    <h2 data-i="autoTitle"></h2>
+    <p class="muted" data-i="autoDesc"></p>
     <div class="row" style="margin-top:12px">
-      <button id="btnAm" style="flex:1" onclick="toggleRead('am')">☀️ قرأته صباحاً</button>
-      <button id="btnPm" style="flex:1" onclick="toggleRead('pm')">🌙 قرأته مساءً</button>
+      <button id="btnAm" style="flex:1" onclick="toggleRead('am')"></button>
+      <button id="btnPm" style="flex:1" onclick="toggleRead('pm')"></button>
     </div>
-    <button class="ghost full" onclick="showStatement()">📜 اعرض بياني للقراءة</button>
-    <div class="dots" id="dots" title="آخر 30 يوماً"></div>
-    <p class="muted" style="font-size:12px;margin-top:4px">آخر 30 يوماً — ذهبي: مرتان، بني: مرة واحدة</p>
+    <button class="ghost full" onclick="showStatement()" data-i="showStmt"></button>
+    <div class="dots" id="dots"></div>
+    <p class="muted" style="font-size:12px;margin-top:4px" data-i="dotsLegend"></p>
   </div>
 
   <div class="card" id="todayPrinciple"></div>
 
   <div class="card">
-    <h2>📈 تقدّم الخطة</h2>
+    <h2 data-i="planProgress"></h2>
     <div class="row"><span class="muted" id="planTxt" style="flex:1"></span></div>
     <div class="bar"><i id="planBar" style="width:0"></i></div>
-    <h3 style="margin-top:14px">الخطوة التالية</h3>
+    <h3 style="margin-top:14px" data-i="nextStepH"></h3>
     <div id="nextStep" class="muted"></div>
   </div>
 
   <div class="card">
-    <h2>✍️ ملاحظة اليوم</h2>
-    <textarea id="dayNote" placeholder="ماذا فعلت اليوم لتقترب من هدفك؟" oninput="saveNote()"></textarea>
+    <h2 data-i="noteTitle"></h2>
+    <textarea id="dayNote" data-ip="notePh" oninput="saveNote()"></textarea>
   </div>
 </section>
 
-<!-- ===== الهدف ===== -->
+<!-- ===== Goal ===== -->
 <section id="v-goal" class="view">
   <div class="card">
-    <h2>🎯 الهدف الرئيسي المحدد</h2>
-    <p class="muted">خطوات هيل الست لتحويل الرغبة إلى مال:</p>
+    <h2 data-i="goalTitle"></h2>
+    <p class="muted" data-i="sixSteps"></p>
     <ol class="steps-hill muted" style="font-size:14px">
-      <li>حدّد المبلغ بدقة.</li>
-      <li>حدّد ما ستقدّمه مقابله.</li>
-      <li>حدّد موعداً نهائياً.</li>
-      <li>ضع خطة وابدأ فوراً.</li>
-      <li>اكتب كل ذلك في بيان واضح.</li>
-      <li>اقرأ البيان مرتين يومياً.</li>
+      <li data-i="s1"></li><li data-i="s2"></li><li data-i="s3"></li>
+      <li data-i="s4"></li><li data-i="s5"></li><li data-i="s6"></li>
     </ol>
 
-    <label>1. المبلغ الذي تريده</label>
+    <label data-i="lAmount"></label>
     <div class="row">
-      <input id="gAmount" type="number" inputmode="decimal" placeholder="مثال: 100000" style="flex:2">
-      <select id="gCur" style="flex:1"><option>€</option><option>$</option><option>ر.س</option><option>د.إ</option><option>د.ك</option><option>ر.ق</option><option>ر.ع</option><option>د.ب</option><option>ج.م</option><option>د.أ</option><option>ل.س</option></select>
+      <input id="gAmount" type="number" inputmode="decimal" data-ip="phAmount" style="flex:2">
+      <select id="gCur" style="flex:1"><option>€</option><option>$</option><option>£</option><option>CHF</option><option>ر.س</option><option>د.إ</option><option>د.ك</option><option>ر.ق</option><option>ر.ع</option><option>د.ب</option><option>ج.م</option><option>د.أ</option><option>ل.س</option></select>
     </div>
 
-    <label>2. ماذا ستقدّم مقابل هذا المال؟</label>
-    <textarea id="gGive" placeholder="مثال: سأقدّم خدمة أو منتجاً يحل مشكلة حقيقية لـ 100 عميل بجودة وأمانة"></textarea>
+    <label data-i="lGive"></label>
+    <textarea id="gGive" data-ip="phGive"></textarea>
 
-    <label>3. الموعد النهائي</label>
+    <label data-i="lDate"></label>
     <input id="gDate" type="date">
 
-    <label>4. الخطة باختصار</label>
-    <textarea id="gPlan" placeholder="الخطوات الكبرى للوصول إلى المبلغ (التفاصيل في صفحة الخطة)"></textarea>
+    <label data-i="lPlan"></label>
+    <textarea id="gPlan" data-ip="phPlan"></textarea>
 
-    <label>لماذا تريد هذا المال؟ (رغبتك المشتعلة)</label>
-    <textarea id="gWhy" placeholder="ما الذي سيتغيّر في حياتك وحياة عائلتك؟"></textarea>
+    <label data-i="lWhy"></label>
+    <textarea id="gWhy" data-ip="phWhy"></textarea>
 
-    <button class="full" onclick="saveGoal()">💾 احفظ واكتب بياني</button>
+    <button class="full" onclick="saveGoal()" data-i="saveGoalBtn"></button>
   </div>
 
   <div class="card">
-    <h2>📜 5. البيان المكتوب</h2>
-    <p class="muted">يُكتب تلقائياً من إجاباتك، ويمكنك تعديله كما تريد.</p>
+    <h2 data-i="stmtTitle"></h2>
+    <p class="muted" data-i="stmtDesc"></p>
     <textarea id="gStatement" style="min-height:200px;margin-top:8px" oninput="saveStatement()"></textarea>
     <div class="row" style="margin-top:10px">
-      <button class="ghost" style="flex:1" onclick="regenStatement()">↻ أعد الصياغة</button>
-      <button class="ghost" style="flex:1" onclick="copyText(S.goal.statement)">📋 نسخ</button>
+      <button class="ghost" style="flex:1" onclick="regenStatement()" data-i="regen"></button>
+      <button class="ghost" style="flex:1" onclick="copyText(S.goal.statement)" data-i="copy"></button>
     </div>
   </div>
 </section>
 
-<!-- ===== المبادئ ===== -->
+<!-- ===== Principles ===== -->
 <section id="v-principles" class="view">
   <div class="card">
-    <h2>🧭 المبادئ الثلاثة عشر</h2>
-    <p class="muted">قيّم نفسك في كل مبدأ من 1 إلى 5، ونفّذ التمرين العملي.</p>
+    <h2 data-i="prTitle"></h2>
+    <p class="muted" data-i="prDesc"></p>
     <div class="bar" style="margin-top:10px"><i id="prBar"></i></div>
     <p class="muted" id="prTxt" style="margin-top:4px"></p>
   </div>
   <div id="prList"></div>
 </section>
 
-<!-- ===== الخطة ===== -->
+<!-- ===== Plan ===== -->
 <section id="v-plan" class="view">
   <div class="card">
-    <h2>🗺️ الخطة المنظمة</h2>
-    <p class="muted">قسّم هدفك إلى خطوات صغيرة لها مواعيد.</p>
+    <h2 data-i="planTitle"></h2>
+    <p class="muted" data-i="planDesc"></p>
     <div id="stepsList" style="margin-top:8px"></div>
-    <label>خطوة جديدة</label>
-    <input id="newStep" placeholder="مثال: التواصل مع 10 عملاء جدد هذا الأسبوع">
+    <label data-i="newStepL"></label>
+    <input id="newStep" data-ip="phStep">
     <div class="row" style="margin-top:8px">
       <input id="newStepDate" type="date" style="flex:1">
-      <button onclick="addStep()">＋ أضف</button>
+      <button onclick="addStep()" data-i="add"></button>
     </div>
   </div>
 
   <div class="card">
-    <h2>🔄 هزيمة مؤقتة؟ عدّل الخطة</h2>
-    <p class="muted">يقول هيل: الفشل يعني أن الخطة ضعيفة، لا أن الهدف خاطئ. سجّل ما لم ينجح وما ستغيّره.</p>
-    <textarea id="revText" placeholder="ما الذي لم ينجح؟ وما الخطة البديلة؟"></textarea>
-    <button class="full ghost" onclick="addRevision()">سجّل التعديل</button>
+    <h2 data-i="revTitle"></h2>
+    <p class="muted" data-i="revDesc"></p>
+    <textarea id="revText" data-ip="phRev"></textarea>
+    <button class="full ghost" onclick="addRevision()" data-i="revBtn"></button>
     <div id="revList" style="margin-top:8px"></div>
   </div>
 
   <div class="card">
-    <h2>⚡ القرارات</h2>
-    <p class="muted">الناجحون يقرّرون بسرعة ويغيّرون رأيهم ببطء. سجّل قراراتك والتزم بها.</p>
-    <input id="decText" placeholder="القرار الذي اتخذته" style="margin-top:8px">
-    <button class="full ghost" onclick="addDecision()">سجّل القرار</button>
+    <h2 data-i="decTitle"></h2>
+    <p class="muted" data-i="decDesc"></p>
+    <input id="decText" data-ip="phDec" style="margin-top:8px">
+    <button class="full ghost" onclick="addDecision()" data-i="decBtn"></button>
     <div id="decList" style="margin-top:8px"></div>
   </div>
 
   <div class="card">
-    <h2>🤝 العقل المدبّر (فريقك)</h2>
-    <p class="muted">أشخاص يكمّلون معرفتك ويعملون معك نحو الهدف بانسجام.</p>
+    <h2 data-i="teamTitle"></h2>
+    <p class="muted" data-i="teamDesc"></p>
     <div id="teamList" style="margin-top:8px"></div>
     <div class="grid2" style="margin-top:8px">
-      <input id="tmName" placeholder="الاسم">
-      <input id="tmRole" placeholder="ماذا يضيف؟ (محاسب، مورّد…)">
+      <input id="tmName" data-ip="phName">
+      <input id="tmRole" data-ip="phRole">
     </div>
-    <button class="full ghost" onclick="addMember()">＋ أضف عضواً</button>
-    <h3>اجتماعات الفريق</h3>
-    <textarea id="mtText" placeholder="ملخّص الاجتماع والأفكار الجديدة"></textarea>
-    <button class="full ghost" onclick="addMeeting()">سجّل الاجتماع</button>
+    <button class="full ghost" onclick="addMember()" data-i="addMember"></button>
+    <h3 data-i="meetH"></h3>
+    <textarea id="mtText" data-ip="phMeet"></textarea>
+    <button class="full ghost" onclick="addMeeting()" data-i="meetBtn"></button>
     <div id="mtList" style="margin-top:8px"></div>
   </div>
 </section>
 
-<!-- ===== المخاوف ===== -->
+<!-- ===== Fears ===== -->
 <section id="v-fears" class="view">
   <div class="card">
-    <h2>👻 المخاوف الستة</h2>
-    <p class="muted">قيّم قوة كل خوف عندك الآن من 0 إلى 10. كرّر الاختبار كل شهر وراقب التحسّن.</p>
+    <h2 data-i="fearsTitle"></h2>
+    <p class="muted" data-i="fearsDesc"></p>
     <div id="fearList" style="margin-top:8px"></div>
-    <button class="full" onclick="saveFears()">💾 احفظ النتيجة</button>
+    <button class="full" onclick="saveFears()" data-i="saveResult"></button>
   </div>
   <div class="card">
-    <h2>📊 سجلّ النتائج</h2>
+    <h2 data-i="histTitle"></h2>
     <div id="fearHist"></div>
   </div>
 </section>
 
-<!-- ===== الإعدادات ===== -->
+<!-- ===== Settings ===== -->
 <section id="v-settings" class="view">
+  <div class="card">
+    <h2>🌐 <span data-i="langTitle"></span></h2>
+    <div class="langs">
+      <button data-lang="ar" onclick="setLang('ar')">العربية</button>
+      <button data-lang="en" onclick="setLang('en')">English</button>
+      <button data-lang="de" onclick="setLang('de')">Deutsch</button>
+    </div>
+  </div>
   <div class="card" id="subCard"></div>
   <div class="card">
-    <h2>💾 النسخ الاحتياطي</h2>
-    <p class="muted">بياناتك محفوظة في هذا المتصفح فقط. انسخها واحفظها في مكان آمن، أو انقلها إلى جهاز آخر.</p>
-    <button class="full" onclick="exportData()">📋 انسخ بياناتي</button>
-    <label>استيراد: الصق البيانات هنا</label>
+    <h2 data-i="backupTitle"></h2>
+    <p class="muted" data-i="backupDesc"></p>
+    <button class="full" onclick="exportData()" data-i="exportBtn"></button>
+    <label data-i="importL"></label>
     <textarea id="importBox" placeholder='{"goal":...}'></textarea>
-    <button class="full ghost" onclick="importData()">⬇️ استورد</button>
+    <button class="full ghost" onclick="importData()" data-i="importBtn"></button>
   </div>
   <div class="card">
-    <h2>⚠️ حذف كل البيانات</h2>
-    <button class="full danger" onclick="askReset()">احذف كل شيء وابدأ من جديد</button>
+    <h2 data-i="resetTitle"></h2>
+    <button class="full danger" onclick="askReset()" data-i="resetBtn"></button>
   </div>
   <div class="card">
-    <p class="muted">تطبيق مبني على أفكار كتاب نابليون هيل «فكّر تصبح غنياً» (1937). النصوص مكتوبة بأسلوب مبسّط وليست منقولة من الكتاب. أداة تعليمية للتنظيم والتحفيز، لا تقدّم نصائح استثمارية ولا تضمن أي دخل.</p><p class="muted" style="margin-top:8px;font-size:13px">بياناتك تبقى على جهازك فقط ولا تُرسل إلى أي خادم.<br>© 2026 Rabie — جميع الحقوق محفوظة · الدفع عبر Polar (Merchant of Record)</p>
+    <p class="muted" data-i="about"></p>
+    <p class="muted" style="margin-top:8px;font-size:13px"><span data-i="privacyNote"></span><br>© 2026 Rabie Al Mehtar — <span data-i="rights"></span><span id="payNote"></span></p>
   </div>
 </section>
 
 </main>
 
 <nav>
-  <button data-v="home" class="active" onclick="go('home')"><span class="ic">🏠</span>الرئيسية</button>
-  <button data-v="goal" onclick="go('goal')"><span class="ic">🎯</span>الهدف</button>
-  <button data-v="principles" onclick="go('principles')"><span class="ic">🧭</span>المبادئ</button>
-  <button data-v="plan" onclick="go('plan')"><span class="ic">🗺️</span>الخطة</button>
-  <button data-v="fears" onclick="go('fears')"><span class="ic">👻</span>المخاوف</button>
+  <button data-v="home" class="active" onclick="go('home')"><span class="ic">🏠</span><span data-i="navHome"></span></button>
+  <button data-v="goal" onclick="go('goal')"><span class="ic">🎯</span><span data-i="navGoal"></span></button>
+  <button data-v="principles" onclick="go('principles')"><span class="ic">🧭</span><span data-i="navPr"></span></button>
+  <button data-v="plan" onclick="go('plan')"><span class="ic">🗺️</span><span data-i="navPlan"></span></button>
+  <button data-v="fears" onclick="go('fears')"><span class="ic">👻</span><span data-i="navFears"></span></button>
 </nav>
 
+<!--POLAR_START-->
 <div id="lock"><div style="max-width:520px;margin:0 auto">
   <div class="card" style="text-align:center">
     <div style="font-size:44px">🔒</div>
-    <h2 style="font-size:20px">انتهت فترة التجربة المجانية</h2>
-    <p class="muted">بياناتك محفوظة كما هي على جهازك. اشترك لتكمل الطريق نحو هدفك.</p>
+    <h2 style="font-size:20px" data-i="lockTitle"></h2>
+    <p class="muted" data-i="lockDesc"></p>
   </div>
   <div class="card" id="lockSub"></div>
-  <div class="card"><h2>💾 بياناتك لك دائماً</h2><p class="muted">يمكنك نسخ بياناتك في أي وقت حتى بدون اشتراك.</p><button class="ghost full" onclick="exportData()">📋 انسخ بياناتي</button></div>
+  <div class="card"><h2 data-i="lockDataT"></h2><p class="muted" data-i="lockDataD"></p><button class="ghost full" onclick="exportData()" data-i="exportBtn"></button></div>
 </div></div>
+<!--POLAR_END-->
 <div class="toast" id="toast"></div>
 <div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
 
 <script>
-/* ================= البيانات الثابتة ================= */
-const PRINCIPLES = [
+/* STORE=true in the App Store build (set by ios/build_web.py) */
+const STORE = false;
+
+/* ================= Translations ================= */
+const T = {
+ar:{
+ appName: STORE?'الهدف الذهبي':'فكّر تصبح غنياً',
+ streakLbl:'أيام متتالية', daysLeftLbl:'يوماً حتى الموعد',
+ autoTitle:'🔁 الإيحاء الذاتي اليوم', autoDesc:'اقرأ بيانك بصوت عالٍ مرتين: عند الاستيقاظ وقبل النوم، وتخيّل المال بين يديك.',
+ readAm:'☀️ قرأته صباحاً', readPm:'🌙 قرأته مساءً', doneAm:'☀️ صباحاً ✓', donePm:'🌙 مساءً ✓',
+ showStmt:'📜 اعرض بياني للقراءة', dotsLegend:'آخر 30 يوماً — ذهبي: مرتان، بني: مرة واحدة',
+ planProgress:'📈 تقدّم الخطة', nextStepH:'الخطوة التالية', noteTitle:'✍️ ملاحظة اليوم', notePh:'ماذا فعلت اليوم لتقترب من هدفك؟',
+ goalTitle:'🎯 الهدف الرئيسي المحدد', sixSteps:'الخطوات الست لتحويل الرغبة إلى مال:',
+ s1:'حدّد المبلغ بدقة.', s2:'حدّد ما ستقدّمه مقابله.', s3:'حدّد موعداً نهائياً.', s4:'ضع خطة وابدأ فوراً.', s5:'اكتب كل ذلك في بيان واضح.', s6:'اقرأ البيان مرتين يومياً.',
+ lAmount:'1. المبلغ الذي تريده', phAmount:'مثال: 100000', lGive:'2. ماذا ستقدّم مقابل هذا المال؟', phGive:'مثال: سأقدّم خدمة أو منتجاً يحل مشكلة حقيقية لـ 100 عميل بجودة وأمانة',
+ lDate:'3. الموعد النهائي', lPlan:'4. الخطة باختصار', phPlan:'الخطوات الكبرى للوصول إلى المبلغ (التفاصيل في صفحة الخطة)',
+ lWhy:'لماذا تريد هذا المال؟ (رغبتك المشتعلة)', phWhy:'ما الذي سيتغيّر في حياتك وحياة عائلتك؟', saveGoalBtn:'💾 احفظ واكتب بياني',
+ stmtTitle:'📜 5. البيان المكتوب', stmtDesc:'يُكتب تلقائياً من إجاباتك، ويمكنك تعديله كما تريد.', regen:'↻ أعد الصياغة', copy:'📋 نسخ',
+ prTitle:'🧭 المبادئ الثلاثة عشر', prDesc:'قيّم نفسك في كل مبدأ من 1 إلى 5، ونفّذ التمرين العملي.',
+ planTitle:'🗺️ الخطة المنظمة', planDesc:'قسّم هدفك إلى خطوات صغيرة لها مواعيد.', newStepL:'خطوة جديدة', phStep:'مثال: التواصل مع 10 عملاء جدد هذا الأسبوع', add:'＋ أضف',
+ revTitle:'🔄 هزيمة مؤقتة؟ عدّل الخطة', revDesc:'الفشل يعني أن الخطة ضعيفة، لا أن الهدف خاطئ. سجّل ما لم ينجح وما ستغيّره.', phRev:'ما الذي لم ينجح؟ وما الخطة البديلة؟', revBtn:'سجّل التعديل',
+ decTitle:'⚡ القرارات', decDesc:'الناجحون يقرّرون بسرعة ويغيّرون رأيهم ببطء. سجّل قراراتك والتزم بها.', phDec:'القرار الذي اتخذته', decBtn:'سجّل القرار',
+ teamTitle:'🤝 العقل المدبّر (فريقك)', teamDesc:'أشخاص يكمّلون معرفتك ويعملون معك نحو الهدف بانسجام.', phName:'الاسم', phRole:'ماذا يضيف؟ (محاسب، مورّد…)', addMember:'＋ أضف عضواً',
+ meetH:'اجتماعات الفريق', phMeet:'ملخّص الاجتماع والأفكار الجديدة', meetBtn:'سجّل الاجتماع',
+ fearsTitle:'👻 المخاوف الستة', fearsDesc:'قيّم قوة كل خوف عندك الآن من 0 إلى 10. كرّر الاختبار كل شهر وراقب التحسّن.', saveResult:'💾 احفظ النتيجة', histTitle:'📊 سجلّ النتائج',
+ langTitle:'اللغة', backupTitle:'💾 النسخ الاحتياطي', backupDesc:'بياناتك محفوظة على هذا الجهاز فقط. انسخها واحفظها في مكان آمن، أو انقلها إلى جهاز آخر.',
+ exportBtn:'📋 انسخ بياناتي', importL:'استيراد: الصق البيانات هنا', importBtn:'⬇️ استورد', resetTitle:'⚠️ حذف كل البيانات', resetBtn:'احذف كل شيء وابدأ من جديد',
+ about:'تطبيق مستوحى من أفكار كتاب نابليون هيل الكلاسيكي (1937). النصوص مكتوبة بأسلوب مبسّط وليست منقولة من الكتاب، والتطبيق غير تابع لمؤسسة نابليون هيل. أداة تعليمية للتنظيم والتحفيز، لا تقدّم نصائح استثمارية ولا تضمن أي دخل.',
+ privacyNote:'بياناتك تبقى على جهازك فقط ولا تُرسل إلى أي خادم.', rights:'جميع الحقوق محفوظة',
+ navHome:'الرئيسية', navGoal:'الهدف', navPr:'المبادئ', navPlan:'الخطة', navFears:'المخاوف',
+ copied:'تم النسخ ✓', copyManual:'انسخ يدوياً', close:'إغلاق',
+ myGoal:'هدفي الرئيسي', before:'قبل ', noDate:'لم تحدد موعداً بعد', inReturn:'مقابل: ',
+ startHere:'ابدأ من هنا 👇', startDesc:'حدّد هدفك المالي: المبلغ، والموعد، وما ستقدّمه مقابله.', setGoal:'🎯 حدّد هدفي', ended:'انتهى',
+ prOfDay:'مبدأ اليوم', exToday:'✅ تمرين اليوم', stepsDone:(d,t)=>`${d} من ${t} خطوات منجزة`, noSteps:'لا توجد خطوات بعد',
+ allDone:'🎉 أنجزت كل الخطوات! أضف خطوات جديدة.', addPlan:'أضف خطتك',
+ readBoth:'ممتاز! أكملت قراءة اليوم 🔥', wellDone:'أحسنت ✓', writeGoalFirst:'اكتب هدفك أولاً', myStmt:'📜 بياني', readAloud:'اقرأه بصوت عالٍ وتخيّل أنك حققته.',
+ stmt:{ l1:(d,a)=>`في موعد أقصاه ${d}، سيكون بحوزتي مبلغ ${a}، يأتيني تدريجياً بكميات متزايدة.`, l2:g=>`ومقابل هذا المال سأقدّم: ${g}، بأفضل ما أستطيع من جودة وأمانة.`,
+   l3:p=>`وخطتي للوصول إليه: ${p}`, l4:w=>`أريد هذا المال لأن: ${w}`, l5:'أؤمن بأن هذا المال سيكون بين يديّ، وأراه الآن بعين خيالي. أبدأ العمل بخطتي اليوم ولا أؤجّل.',
+   d:'[الموعد]', a:'[المبلغ]', g:'[ما ستقدّمه]' },
+ needAmountDate:'أدخل المبلغ والموعد على الأقل', goalSaved:'تم حفظ الهدف وكتابة البيان ✓', regenDone:'أعيدت الصياغة',
+ score:(s)=>`مجموع تقييمك: ${s} من 65`, exercise:'✅ التمرين العملي', howMuch:'كم تطبّق هذا المبدأ؟',
+ late:' متأخرة', noTeam:'لم تضف أحداً بعد', stepFwd:'خطوة إلى الأمام 💪', revToast:'الهزيمة المؤقتة ليست فشلاً دائماً', decToast:'قرار مسجّل ✓',
+ total:'المجموع', improved:'▼ تحسّن', rose:'▲ ارتفع', same:'= ثابت', strongest:'أقوى خوف: ', noResults:'لا توجد نتائج محفوظة', fearSaved:'تم الحفظ — أعد الاختبار بعد شهر',
+ imported:'تم الاستيراد ✓', badData:'البيانات غير صالحة', sure:'متأكد؟', resetWarn:'سيُحذف هدفك وخطتك وكل سجلّاتك من هذا الجهاز.', yesDel:'نعم، احذف', cancel:'إلغاء', fresh:'بدأت من جديد',
+ lockTitle:'انتهت فترة التجربة المجانية', lockDesc:'بياناتك محفوظة كما هي على جهازك. اشترك لتكمل الطريق نحو هدفك.', lockDataT:'💾 بياناتك لك دائماً', lockDataD:'يمكنك نسخ بياناتك في أي وقت حتى بدون اشتراك.',
+ subOn:'👑 اشتراكك مفعّل', thanksKey:'شكراً لك! المفتاح: ', removeKey:'إزالة المفتاح من هذا الجهاز', subTitle:'👑 اشترك في التطبيق',
+ trialLeft:n=>`أنت في التجربة المجانية — باقٍ <b class="ok">${n}</b> ${n===1?'يوم':'أيام'}.`, trialOver:'انتهت تجربتك المجانية (7 أيام).',
+ allFeatures:'كل ميزات التطبيق بـ <b style="color:var(--gold)">4.99$ شهرياً</b>. يمكنك إلغاء الاشتراك في أي وقت.', subNow:'اشترك الآن 🔓',
+ keyHint:'بعد الدفع يصلك <b>مفتاح الاشتراك</b> (يبدأ بـ TGR) على بريدك الإلكتروني. ألصقه هنا:', activate:'تفعيل', keyMustTGR:'المفتاح يجب أن يبدأ بـ TGR', checking:'جارٍ التحقق…',
+ subActivated:'تم تفعيل اشتراكك 👑', keyInvalid:'المفتاح غير صالح أو انتهى الاشتراك. تأكد من المفتاح أو جدّد اشتراكك.', netErr:'تعذّر الاتصال. تأكد من الإنترنت وحاول مرة أخرى.',
+ trialBar:n=>`🎁 تجربة مجانية: باقٍ ${n} ${n===1?'يوم':'أيام'}`, subscribe:'اشترك', paidThanks:'✅ شكراً لاشتراكك! انسخ المفتاح من بريدك وألصقه هنا',
+ dateLocale:'ar-SY-u-nu-latn'
+},
+en:{
+ appName:'Golden Goal',
+ streakLbl:'day streak', daysLeftLbl:'days to deadline',
+ autoTitle:'🔁 Today\'s self-suggestion', autoDesc:'Read your statement aloud twice: when you wake up and before you sleep — and picture the money in your hands.',
+ readAm:'☀️ Read this morning', readPm:'🌙 Read this evening', doneAm:'☀️ Morning ✓', donePm:'🌙 Evening ✓',
+ showStmt:'📜 Show my statement', dotsLegend:'Last 30 days — gold: twice, brown: once',
+ planProgress:'📈 Plan progress', nextStepH:'Next step', noteTitle:'✍️ Today\'s note', notePh:'What did you do today to get closer to your goal?',
+ goalTitle:'🎯 Your definite chief aim', sixSteps:'Six steps to turn desire into money:',
+ s1:'Fix the exact amount.', s2:'Decide what you will give in return.', s3:'Set a definite deadline.', s4:'Make a plan and start at once.', s5:'Write it all in a clear statement.', s6:'Read the statement twice a day.',
+ lAmount:'1. The amount you want', phAmount:'e.g. 100000', lGive:'2. What will you give in return for this money?', phGive:'e.g. I will offer a service or product that solves a real problem for 100 customers, with quality and honesty',
+ lDate:'3. Deadline', lPlan:'4. Your plan in short', phPlan:'The main steps to reach the amount (details on the Plan page)',
+ lWhy:'Why do you want this money? (your burning desire)', phWhy:'What will change in your life and your family\'s life?', saveGoalBtn:'💾 Save and write my statement',
+ stmtTitle:'📜 5. Written statement', stmtDesc:'Generated automatically from your answers — edit it as you like.', regen:'↻ Rewrite', copy:'📋 Copy',
+ prTitle:'🧭 The 13 principles', prDesc:'Rate yourself on each principle from 1 to 5 and do the practical exercise.',
+ planTitle:'🗺️ Organized plan', planDesc:'Break your goal into small steps with dates.', newStepL:'New step', phStep:'e.g. Contact 10 new customers this week', add:'＋ Add',
+ revTitle:'🔄 Temporary defeat? Adjust the plan', revDesc:'Failure means the plan was weak, not that the goal is wrong. Write down what didn\'t work and what you will change.', phRev:'What didn\'t work? What is the new plan?', revBtn:'Save adjustment',
+ decTitle:'⚡ Decisions', decDesc:'Successful people decide quickly and change their minds slowly. Record your decisions and stick to them.', phDec:'The decision you made', decBtn:'Save decision',
+ teamTitle:'🤝 Master mind (your team)', teamDesc:'People who complement your knowledge and work with you in harmony toward the goal.', phName:'Name', phRole:'What do they add? (accountant, supplier…)', addMember:'＋ Add member',
+ meetH:'Team meetings', phMeet:'Meeting summary and new ideas', meetBtn:'Save meeting',
+ fearsTitle:'👻 The six fears', fearsDesc:'Rate how strong each fear is for you right now, 0 to 10. Repeat the test every month and watch your progress.', saveResult:'💾 Save result', histTitle:'📊 Results history',
+ langTitle:'Language', backupTitle:'💾 Backup', backupDesc:'Your data is stored on this device only. Copy it and keep it somewhere safe, or move it to another device.',
+ exportBtn:'📋 Copy my data', importL:'Import: paste your data here', importBtn:'⬇️ Import', resetTitle:'⚠️ Delete all data', resetBtn:'Delete everything and start over',
+ about:'Inspired by the ideas of Napoleon Hill\'s classic 1937 book. All texts are written in simplified form and are not copied from the book. This app is not affiliated with the Napoleon Hill Foundation. It is an educational tool for organization and motivation; it gives no investment advice and guarantees no income.',
+ privacyNote:'Your data stays on your device and is never sent to any server.', rights:'All rights reserved',
+ navHome:'Home', navGoal:'Goal', navPr:'Principles', navPlan:'Plan', navFears:'Fears',
+ copied:'Copied ✓', copyManual:'Copy manually', close:'Close',
+ myGoal:'My chief aim', before:'by ', noDate:'No deadline set yet', inReturn:'In return: ',
+ startHere:'Start here 👇', startDesc:'Define your financial goal: the amount, the deadline and what you will give in return.', setGoal:'🎯 Set my goal', ended:'Over',
+ prOfDay:'Principle of the day', exToday:'✅ Today\'s exercise', stepsDone:(d,t)=>`${d} of ${t} steps done`, noSteps:'No steps yet',
+ allDone:'🎉 All steps done! Add new ones.', addPlan:'Add your plan',
+ readBoth:'Excellent! Today\'s reading is complete 🔥', wellDone:'Well done ✓', writeGoalFirst:'Write your goal first', myStmt:'📜 My statement', readAloud:'Read it aloud and imagine you have already achieved it.',
+ stmt:{ l1:(d,a)=>`By ${d} at the latest, I will have ${a} in my possession, coming to me gradually in increasing amounts.`, l2:g=>`In return for this money I will give: ${g}, with the best quality and honesty I can.`,
+   l3:p=>`My plan to get there: ${p}`, l4:w=>`I want this money because: ${w}`, l5:'I believe this money will be in my hands; I can see it now in my imagination. I start working on my plan today, without delay.',
+   d:'[deadline]', a:'[amount]', g:'[what you will give]' },
+ needAmountDate:'Enter at least the amount and the deadline', goalSaved:'Goal saved and statement written ✓', regenDone:'Rewritten',
+ score:(s)=>`Your total score: ${s} of 65`, exercise:'✅ Practical exercise', howMuch:'How well do you apply this principle?',
+ late:' overdue', noTeam:'Nobody added yet', stepFwd:'A step forward 💪', revToast:'Temporary defeat is not permanent failure', decToast:'Decision saved ✓',
+ total:'Total', improved:'▼ improved', rose:'▲ higher', same:'= same', strongest:'Strongest fear: ', noResults:'No saved results', fearSaved:'Saved — repeat the test in a month',
+ imported:'Imported ✓', badData:'Invalid data', sure:'Are you sure?', resetWarn:'Your goal, plan and all records will be deleted from this device.', yesDel:'Yes, delete', cancel:'Cancel', fresh:'Fresh start',
+ lockTitle:'Your free trial has ended', lockDesc:'Your data is still saved on your device. Subscribe to continue toward your goal.', lockDataT:'💾 Your data is always yours', lockDataD:'You can copy your data at any time, even without a subscription.',
+ subOn:'👑 Subscription active', thanksKey:'Thank you! Key: ', removeKey:'Remove key from this device', subTitle:'👑 Subscribe',
+ trialLeft:n=>`You are on the free trial — <b class="ok">${n}</b> ${n===1?'day':'days'} left.`, trialOver:'Your free trial (7 days) has ended.',
+ allFeatures:'All features for <b style="color:var(--gold)">$4.99 per month</b>. Cancel anytime.', subNow:'Subscribe now 🔓',
+ keyHint:'After payment you receive a <b>license key</b> (starting with TGR) by email. Paste it here:', activate:'Activate', keyMustTGR:'The key must start with TGR', checking:'Checking…',
+ subActivated:'Subscription activated 👑', keyInvalid:'Invalid key or expired subscription. Check the key or renew.', netErr:'Connection failed. Check your internet and try again.',
+ trialBar:n=>`🎁 Free trial: ${n} ${n===1?'day':'days'} left`, subscribe:'Subscribe', paidThanks:'✅ Thanks for subscribing! Copy the key from your email and paste it here',
+ dateLocale:'en-GB'
+},
+de:{
+ appName:'Goldenes Ziel',
+ streakLbl:'Tage in Folge', daysLeftLbl:'Tage bis zur Frist',
+ autoTitle:'🔁 Autosuggestion heute', autoDesc:'Lies deine Erklärung zweimal laut: nach dem Aufwachen und vor dem Schlafen – und stell dir das Geld in deinen Händen vor.',
+ readAm:'☀️ Morgens gelesen', readPm:'🌙 Abends gelesen', doneAm:'☀️ Morgens ✓', donePm:'🌙 Abends ✓',
+ showStmt:'📜 Meine Erklärung anzeigen', dotsLegend:'Letzte 30 Tage – Gold: zweimal, Braun: einmal',
+ planProgress:'📈 Fortschritt des Plans', nextStepH:'Nächster Schritt', noteTitle:'✍️ Notiz des Tages', notePh:'Was hast du heute getan, um deinem Ziel näherzukommen?',
+ goalTitle:'🎯 Dein klares Hauptziel', sixSteps:'Sechs Schritte, um Wunsch in Geld zu verwandeln:',
+ s1:'Lege den genauen Betrag fest.', s2:'Bestimme, was du dafür gibst.', s3:'Setze eine feste Frist.', s4:'Mach einen Plan und fang sofort an.', s5:'Schreib alles in eine klare Erklärung.', s6:'Lies die Erklärung zweimal täglich.',
+ lAmount:'1. Der Betrag, den du willst', phAmount:'z. B. 100000', lGive:'2. Was gibst du für dieses Geld?', phGive:'z. B. Ich biete eine Dienstleistung oder ein Produkt an, das 100 Kunden ein echtes Problem löst – mit Qualität und Ehrlichkeit',
+ lDate:'3. Frist', lPlan:'4. Dein Plan in Kürze', phPlan:'Die wichtigsten Schritte zum Betrag (Details auf der Seite „Plan“)',
+ lWhy:'Warum willst du dieses Geld? (dein brennender Wunsch)', phWhy:'Was wird sich in deinem Leben und dem deiner Familie ändern?', saveGoalBtn:'💾 Speichern und Erklärung schreiben',
+ stmtTitle:'📜 5. Schriftliche Erklärung', stmtDesc:'Wird automatisch aus deinen Antworten erstellt – du kannst sie frei bearbeiten.', regen:'↻ Neu formulieren', copy:'📋 Kopieren',
+ prTitle:'🧭 Die 13 Prinzipien', prDesc:'Bewerte dich bei jedem Prinzip von 1 bis 5 und mach die praktische Übung.',
+ planTitle:'🗺️ Organisierter Plan', planDesc:'Teile dein Ziel in kleine Schritte mit Terminen.', newStepL:'Neuer Schritt', phStep:'z. B. Diese Woche 10 neue Kunden kontaktieren', add:'＋ Hinzufügen',
+ revTitle:'🔄 Vorübergehende Niederlage? Plan anpassen', revDesc:'Scheitern heißt, der Plan war schwach – nicht das Ziel falsch. Notiere, was nicht geklappt hat und was du änderst.', phRev:'Was hat nicht geklappt? Was ist der neue Plan?', revBtn:'Anpassung speichern',
+ decTitle:'⚡ Entscheidungen', decDesc:'Erfolgreiche Menschen entscheiden schnell und ändern ihre Meinung langsam. Halte deine Entscheidungen fest und bleib dabei.', phDec:'Die Entscheidung, die du getroffen hast', decBtn:'Entscheidung speichern',
+ teamTitle:'🤝 Mastermind (dein Team)', teamDesc:'Menschen, die dein Wissen ergänzen und harmonisch mit dir auf das Ziel hinarbeiten.', phName:'Name', phRole:'Was bringt die Person ein? (Buchhalter, Lieferant …)', addMember:'＋ Mitglied hinzufügen',
+ meetH:'Team-Treffen', phMeet:'Zusammenfassung und neue Ideen', meetBtn:'Treffen speichern',
+ fearsTitle:'👻 Die sechs Ängste', fearsDesc:'Bewerte, wie stark jede Angst gerade bei dir ist (0 bis 10). Wiederhole den Test jeden Monat und beobachte deinen Fortschritt.', saveResult:'💾 Ergebnis speichern', histTitle:'📊 Verlauf',
+ langTitle:'Sprache', backupTitle:'💾 Datensicherung', backupDesc:'Deine Daten sind nur auf diesem Gerät gespeichert. Kopiere sie und bewahre sie sicher auf oder übertrage sie auf ein anderes Gerät.',
+ exportBtn:'📋 Meine Daten kopieren', importL:'Import: Daten hier einfügen', importBtn:'⬇️ Importieren', resetTitle:'⚠️ Alle Daten löschen', resetBtn:'Alles löschen und neu beginnen',
+ about:'Inspiriert von den Ideen aus Napoleon Hills klassischem Buch von 1937. Alle Texte sind vereinfacht formuliert und nicht aus dem Buch übernommen. Diese App steht in keiner Verbindung zur Napoleon Hill Foundation. Sie ist ein Lern- und Motivationswerkzeug, gibt keine Anlageberatung und garantiert kein Einkommen.',
+ privacyNote:'Deine Daten bleiben auf deinem Gerät und werden an keinen Server gesendet.', rights:'Alle Rechte vorbehalten',
+ navHome:'Start', navGoal:'Ziel', navPr:'Prinzipien', navPlan:'Plan', navFears:'Ängste',
+ copied:'Kopiert ✓', copyManual:'Manuell kopieren', close:'Schließen',
+ myGoal:'Mein Hauptziel', before:'bis ', noDate:'Noch keine Frist festgelegt', inReturn:'Dafür gebe ich: ',
+ startHere:'Hier beginnen 👇', startDesc:'Lege dein finanzielles Ziel fest: Betrag, Frist und was du dafür gibst.', setGoal:'🎯 Ziel festlegen', ended:'Vorbei',
+ prOfDay:'Prinzip des Tages', exToday:'✅ Übung für heute', stepsDone:(d,t)=>`${d} von ${t} Schritten erledigt`, noSteps:'Noch keine Schritte',
+ allDone:'🎉 Alle Schritte erledigt! Füge neue hinzu.', addPlan:'Plan hinzufügen',
+ readBoth:'Ausgezeichnet! Heute vollständig gelesen 🔥', wellDone:'Gut gemacht ✓', writeGoalFirst:'Schreib zuerst dein Ziel', myStmt:'📜 Meine Erklärung', readAloud:'Lies sie laut und stell dir vor, du hast es schon erreicht.',
+ stmt:{ l1:(d,a)=>`Spätestens bis zum ${d} werde ich ${a} besitzen, das nach und nach in wachsenden Beträgen zu mir kommt.`, l2:g=>`Als Gegenleistung für dieses Geld gebe ich: ${g} – mit der besten Qualität und Ehrlichkeit, die ich bieten kann.`,
+   l3:p=>`Mein Plan, um es zu erreichen: ${p}`, l4:w=>`Ich will dieses Geld, weil: ${w}`, l5:'Ich glaube daran, dass dieses Geld in meinen Händen sein wird; ich sehe es jetzt vor meinem inneren Auge. Ich beginne heute mit meinem Plan, ohne Aufschub.',
+   d:'[Frist]', a:'[Betrag]', g:'[deine Gegenleistung]' },
+ needAmountDate:'Gib mindestens Betrag und Frist ein', goalSaved:'Ziel gespeichert und Erklärung geschrieben ✓', regenDone:'Neu formuliert',
+ score:(s)=>`Deine Gesamtwertung: ${s} von 65`, exercise:'✅ Praktische Übung', howMuch:'Wie gut wendest du dieses Prinzip an?',
+ late:' überfällig', noTeam:'Noch niemand hinzugefügt', stepFwd:'Ein Schritt nach vorn 💪', revToast:'Eine vorübergehende Niederlage ist kein endgültiges Scheitern', decToast:'Entscheidung gespeichert ✓',
+ total:'Summe', improved:'▼ besser', rose:'▲ höher', same:'= gleich', strongest:'Stärkste Angst: ', noResults:'Keine gespeicherten Ergebnisse', fearSaved:'Gespeichert – wiederhole den Test in einem Monat',
+ imported:'Importiert ✓', badData:'Ungültige Daten', sure:'Bist du sicher?', resetWarn:'Dein Ziel, dein Plan und alle Einträge werden von diesem Gerät gelöscht.', yesDel:'Ja, löschen', cancel:'Abbrechen', fresh:'Neu begonnen',
+ lockTitle:'Deine Testphase ist abgelaufen', lockDesc:'Deine Daten sind weiterhin auf deinem Gerät gespeichert. Abonniere, um weiter an deinem Ziel zu arbeiten.', lockDataT:'💾 Deine Daten gehören dir', lockDataD:'Du kannst deine Daten jederzeit kopieren, auch ohne Abo.',
+ subOn:'👑 Abo aktiv', thanksKey:'Danke! Schlüssel: ', removeKey:'Schlüssel von diesem Gerät entfernen', subTitle:'👑 Abonnieren',
+ trialLeft:n=>`Du bist in der Testphase – noch <b class="ok">${n}</b> ${n===1?'Tag':'Tage'}.`, trialOver:'Deine Testphase (7 Tage) ist abgelaufen.',
+ allFeatures:'Alle Funktionen für <b style="color:var(--gold)">4,99 $ im Monat</b>. Jederzeit kündbar.', subNow:'Jetzt abonnieren 🔓',
+ keyHint:'Nach der Zahlung erhältst du einen <b>Lizenzschlüssel</b> (beginnt mit TGR) per E-Mail. Füge ihn hier ein:', activate:'Aktivieren', keyMustTGR:'Der Schlüssel muss mit TGR beginnen', checking:'Wird geprüft …',
+ subActivated:'Abo aktiviert 👑', keyInvalid:'Ungültiger Schlüssel oder abgelaufenes Abo. Prüfe den Schlüssel oder verlängere.', netErr:'Verbindung fehlgeschlagen. Prüfe dein Internet und versuche es erneut.',
+ trialBar:n=>`🎁 Testphase: noch ${n} ${n===1?'Tag':'Tage'}`, subscribe:'Abonnieren', paidThanks:'✅ Danke für dein Abo! Kopiere den Schlüssel aus deiner E-Mail und füge ihn hier ein',
+ dateLocale:'de-DE'
+}};
+
+const PRINCIPLES_I18N = {
+ar:[
  {t:'الرغبة', d:'كل ثروة تبدأ برغبة مشتعلة ومحددة، لا بأمنية غامضة. الرغبة الضعيفة تعطي نتائج ضعيفة.', a:'اكتب المبلغ والموعد على ورقة وضعها حيث تراها كل صباح.'},
  {t:'الإيمان', d:'الإيمان حالة ذهنية تُبنى بالتكرار. عندما تصدّق أنك ستصل، تتصرف كمن سيصل.', a:'اكتب ثلاثة نجاحات حققتها سابقاً لتذكّر نفسك أنك قادر.'},
  {t:'الإيحاء الذاتي', d:'ما تكرره على نفسك يومياً ينتقل إلى عقلك الباطن ويوجّه تصرفاتك.', a:'اقرأ بيانك بصوت عالٍ صباحاً ومساءً، بإحساس لا بشكل آلي.'},
@@ -312,43 +475,108 @@ const PRINCIPLES = [
  {t:'العقل الباطن', d:'العقل الباطن يعمل ليلاً ونهاراً على ما تغذّيه به، فاحرص أن تغذّيه بالإيجابي.', a:'قبل النوم فكّر في هدفك بدلاً من همومك.'},
  {t:'الدماغ', d:'أفكارك تؤثر في من حولك وتتأثر بهم. اختر محيطك بعناية.', a:'قلّل اليوم وقتك مع شخص أو محتوى يحبطك.'},
  {t:'الحاسّة السادسة', d:'مع الممارسة يتطوّر الحدس، وتأتيك أفكار وإشارات تساعدك على القرار الصحيح.', a:'سجّل في ملاحظة اليوم أي فكرة مفاجئة خطرت لك.'}
-];
-const FEARS = [
+],
+en:[
+ {t:'Desire', d:'All wealth starts with a burning, definite desire — not a vague wish. Weak desire brings weak results.', a:'Write the amount and the deadline on paper and put it where you see it every morning.'},
+ {t:'Faith', d:'Faith is a state of mind built by repetition. When you believe you will get there, you act like someone who will.', a:'Write down three past successes to remind yourself that you are capable.'},
+ {t:'Autosuggestion', d:'What you repeat to yourself every day reaches your subconscious mind and guides your actions.', a:'Read your statement aloud morning and evening — with feeling, not mechanically.'},
+ {t:'Specialized knowledge', d:'General knowledge alone does not bring money. Organized, practical knowledge in your field does.', a:'Pick one skill you are missing and give it 20 minutes today.'},
+ {t:'Imagination', d:'Imagination is the workshop of ideas. A good idea with a plan matters more than capital.', a:'Write 5 new ideas to serve your customers better or increase your income.'},
+ {t:'Organized planning', d:'Desire needs a practical plan. If a plan fails, replace it with another until one works.', a:'Add one specific, dated step to the Plan page.'},
+ {t:'Decision', d:'Indecision is the enemy of success. Successful people decide quickly and don\'t let others\' opinions shake them.', a:'Make a decision today that you have been postponing, and record it.'},
+ {t:'Persistence', d:'Persistence is sustained willpower. Most people quit one step before success.', a:'Keep your daily reading streak unbroken.'},
+ {t:'Master mind', d:'Two or more people working in harmony toward one goal create a power greater than the sum of their parts.', a:'Reach out today to someone who could become part of your team.'},
+ {t:'Energy transmutation', d:'Strong emotional energy can be channeled into work and creativity instead of being wasted.', a:'When you feel excitement or anger, turn it into one hour of focused work.'},
+ {t:'Subconscious mind', d:'Your subconscious works day and night on what you feed it — so feed it with the positive.', a:'Before sleeping, think about your goal instead of your worries.'},
+ {t:'The brain', d:'Your thoughts influence the people around you, and theirs influence you. Choose your surroundings carefully.', a:'Spend less time today with a person or content that discourages you.'},
+ {t:'The sixth sense', d:'With practice, intuition grows: ideas and signals come to you that help you make the right decision.', a:'Note any sudden idea that came to you in today\'s note.'}
+],
+de:[
+ {t:'Wunsch', d:'Jeder Reichtum beginnt mit einem brennenden, klaren Wunsch – nicht mit einer vagen Hoffnung. Ein schwacher Wunsch bringt schwache Ergebnisse.', a:'Schreib Betrag und Frist auf ein Blatt und leg es dorthin, wo du es jeden Morgen siehst.'},
+ {t:'Glaube', d:'Glaube ist eine Geisteshaltung, die durch Wiederholung entsteht. Wenn du glaubst, dass du ankommst, handelst du auch so.', a:'Schreib drei frühere Erfolge auf, um dich daran zu erinnern, dass du es kannst.'},
+ {t:'Autosuggestion', d:'Was du dir täglich wiederholst, gelangt in dein Unterbewusstsein und lenkt dein Handeln.', a:'Lies deine Erklärung morgens und abends laut – mit Gefühl, nicht mechanisch.'},
+ {t:'Fachwissen', d:'Allgemeinwissen allein bringt kein Geld. Organisiertes, praktisches Wissen in deinem Bereich schon.', a:'Wähle eine Fähigkeit, die dir fehlt, und widme ihr heute 20 Minuten.'},
+ {t:'Vorstellungskraft', d:'Die Vorstellungskraft ist die Werkstatt der Ideen. Eine gute Idee mit Plan zählt mehr als Kapital.', a:'Schreib 5 neue Ideen auf, wie du Kunden besser dienen oder dein Einkommen steigern kannst.'},
+ {t:'Organisierte Planung', d:'Ein Wunsch braucht einen praktischen Plan. Scheitert ein Plan, ersetze ihn durch einen neuen, bis einer funktioniert.', a:'Füge der Plan-Seite einen konkreten Schritt mit Termin hinzu.'},
+ {t:'Entscheidung', d:'Unentschlossenheit ist der Feind des Erfolgs. Erfolgreiche entscheiden schnell und lassen sich von fremden Meinungen nicht beirren.', a:'Triff heute eine Entscheidung, die du aufgeschoben hast, und halte sie fest.'},
+ {t:'Ausdauer', d:'Ausdauer ist anhaltende Willenskraft. Die meisten geben einen Schritt vor dem Erfolg auf.', a:'Halte deine tägliche Lese-Serie ohne Unterbrechung.'},
+ {t:'Mastermind', d:'Zwei oder mehr Menschen, die harmonisch auf ein Ziel hinarbeiten, schaffen mehr Kraft als die Summe ihrer Teile.', a:'Nimm heute Kontakt zu jemandem auf, der Teil deines Teams werden könnte.'},
+ {t:'Energieumwandlung', d:'Starke emotionale Energie lässt sich in Arbeit und Kreativität lenken, statt sie zu verschwenden.', a:'Wenn du Begeisterung oder Ärger spürst, mach daraus eine Stunde konzentrierter Arbeit.'},
+ {t:'Unterbewusstsein', d:'Dein Unterbewusstsein arbeitet Tag und Nacht mit dem, womit du es fütterst – füttere es mit Positivem.', a:'Denk vor dem Schlafen an dein Ziel statt an deine Sorgen.'},
+ {t:'Das Gehirn', d:'Deine Gedanken beeinflussen dein Umfeld, und dein Umfeld beeinflusst dich. Wähle es sorgfältig.', a:'Verbringe heute weniger Zeit mit einer Person oder Inhalten, die dich entmutigen.'},
+ {t:'Der sechste Sinn', d:'Mit Übung wächst die Intuition: Ideen und Signale kommen zu dir, die dir bei der richtigen Entscheidung helfen.', a:'Notiere in der Notiz des Tages jede plötzliche Idee.'}
+]};
+const FEARS_I18N = {
+ar:[
  {t:'الخوف من الفقر', tip:'يظهر كتأجيل وكسل وتبرير. علاجه: قرار واضح وخطة صغيرة تبدأ اليوم.'},
  {t:'الخوف من النقد', tip:'يمنعك من المبادرة خوفاً من كلام الناس. تذكّر أن الناقدين لا يدفعون فواتيرك.'},
  {t:'الخوف من المرض', tip:'القلق الزائد على الصحة يستهلك الطاقة. اهتم بصحتك بعادات بسيطة ثابتة ولا تغرق في القلق.'},
  {t:'الخوف من فقدان الحب', tip:'يظهر كغيرة أو شكّ. علاجه: الثقة والوضوح مع من تحب.'},
  {t:'الخوف من الشيخوخة', tip:'الشعور بأن الوقت فات. كثير من الناجحين بدأوا بعد الأربعين والخمسين.'},
  {t:'الخوف من الموت', tip:'انشغل بما تبنيه وتتركه لعائلتك، لا بما لا تملك التحكم فيه.'}
-];
+],
+en:[
+ {t:'Fear of poverty', tip:'Shows up as procrastination, laziness and excuses. The cure: a clear decision and a small plan that starts today.'},
+ {t:'Fear of criticism', tip:'Stops you from taking initiative because of what people might say. Remember: critics don\'t pay your bills.'},
+ {t:'Fear of ill health', tip:'Too much worry about health drains energy. Look after your health with simple, steady habits and don\'t drown in worry.'},
+ {t:'Fear of loss of love', tip:'Shows up as jealousy or suspicion. The cure: trust and openness with the people you love.'},
+ {t:'Fear of old age', tip:'The feeling that it\'s too late. Many successful people started after forty or fifty.'},
+ {t:'Fear of death', tip:'Focus on what you build and leave to your family, not on what you cannot control.'}
+],
+de:[
+ {t:'Angst vor Armut', tip:'Zeigt sich als Aufschieben, Trägheit und Ausreden. Das Gegenmittel: eine klare Entscheidung und ein kleiner Plan, der heute beginnt.'},
+ {t:'Angst vor Kritik', tip:'Hält dich aus Sorge vor dem Gerede anderer davon ab, aktiv zu werden. Denk daran: Kritiker bezahlen deine Rechnungen nicht.'},
+ {t:'Angst vor Krankheit', tip:'Zu viel Sorge um die Gesundheit kostet Energie. Pflege deine Gesundheit mit einfachen, festen Gewohnheiten, ohne dich in Sorgen zu verlieren.'},
+ {t:'Angst vor Liebesverlust', tip:'Zeigt sich als Eifersucht oder Misstrauen. Das Gegenmittel: Vertrauen und Offenheit gegenüber den Menschen, die du liebst.'},
+ {t:'Angst vor dem Alter', tip:'Das Gefühl, es sei zu spät. Viele Erfolgreiche haben erst nach vierzig oder fünfzig begonnen.'},
+ {t:'Angst vor dem Tod', tip:'Konzentriere dich auf das, was du aufbaust und deiner Familie hinterlässt – nicht auf das, was du nicht kontrollieren kannst.'}
+]};
 
-/* ================= الحفظ ================= */
+/* ================= Language ================= */
+const LANG_KEY='tgr_lang';
+function detectLang(){ const n=(navigator.language||'en').slice(0,2).toLowerCase(); return ['ar','de','en'].includes(n)?n:'en'; }
+let LANG; try{ LANG=localStorage.getItem(LANG_KEY); }catch(e){} if(!T[LANG]) LANG=detectLang();
+let L_=T[LANG], PRINCIPLES=PRINCIPLES_I18N[LANG], FEARS=FEARS_I18N[LANG];
+const t = k => L_[k] ?? T.en[k] ?? k;
+function applyLang(){
+  L_=T[LANG]; PRINCIPLES=PRINCIPLES_I18N[LANG]; FEARS=FEARS_I18N[LANG];
+  document.documentElement.lang=LANG; document.documentElement.dir = LANG==='ar'?'rtl':'ltr';
+  document.title=t('appName'); $('appTitle').textContent=t('appName');
+  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+  document.querySelectorAll('[data-ip]').forEach(e=>e.placeholder=t(e.dataset.ip));
+  document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('on', b.dataset.lang===LANG));
+  $('today').textContent = new Date().toLocaleDateString(t('dateLocale'),{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  $('payNote').textContent = STORE?'':PAY_NOTE;
+}
+function setLang(l){ LANG=l; try{ localStorage.setItem(LANG_KEY,l); }catch(e){} applyLang(); if(!STORE) applyAccess(); render(currentView()); }
+
+/* ================= Storage ================= */
 const KEY = 'tgr_v1';
 const blank = () => ({goal:{amount:'',cur:'€',give:'',date:'',plan:'',why:'',statement:''},days:{},pr:{},steps:[],revs:[],decs:[],team:[],meets:[],fears:[0,0,0,0,0,0],fearHist:[]});
 let S = blank();
 try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(blank(), JSON.parse(raw)); } catch(e) {}
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
 
-/* ================= أدوات ================= */
+/* ================= Helpers ================= */
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad = n => String(n).padStart(2,'0');
 const dkey = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const todayKey = () => dkey(new Date());
 const fmtDate = k => { if(!k) return ''; const [y,m,d]=k.split('-'); return d+'.'+m+'.'+y; };
-const fmtMoney = (n,c) => n ? Number(n).toLocaleString('de-DE')+' '+c : '';
+const fmtMoney = (n,c) => n ? Number(n).toLocaleString(LANG==='en'?'en-US':'de-DE')+' '+c : '';
 const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function day(k=todayKey()){ return S.days[k] || (S.days[k] = {am:false,pm:false,note:''}); }
-function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),1800); }
+function toast(m){ const el=$('toast'); el.textContent=m; el.classList.add('show'); clearTimeout(el._h); el._h=setTimeout(()=>el.classList.remove('show'),1800); }
 function modal(html){ $('modalBox').innerHTML=html; $('modal').classList.add('show'); }
 function closeModal(){ $('modal').classList.remove('show'); }
 $('modal').addEventListener('click', e => { if(e.target.id==='modal') closeModal(); });
 async function copyText(txt){
-  try { await navigator.clipboard.writeText(txt||''); toast('تم النسخ ✓'); }
-  catch(e){ modal('<h2 style="margin-bottom:8px">انسخ يدوياً</h2><textarea style="min-height:200px" onclick="this.select()">'+esc(txt)+'</textarea><button class="full" onclick="closeModal()">إغلاق</button>'); }
+  try { await navigator.clipboard.writeText(txt||''); toast(t('copied')); }
+  catch(e){ modal('<h2 style="margin-bottom:8px">'+t('copyManual')+'</h2><textarea style="min-height:200px" onclick="this.select()">'+esc(txt)+'</textarea><button class="full" onclick="closeModal()">'+t('close')+'</button>'); }
 }
 
-/* ================= التنقل ================= */
+/* ================= Navigation ================= */
 const VIEWS = ['home','goal','principles','plan','fears','settings'];
 function go(v){
   if(!VIEWS.includes(v)) v='home';
@@ -359,11 +587,11 @@ function go(v){
 }
 window.addEventListener('hashchange', ()=>go(location.hash.slice(1)));
 
-/* ================= الرئيسية ================= */
+/* ================= Home ================= */
 function streak(){
   let n=0; const d=new Date();
-  const t=S.days[dkey(d)];
-  if(!(t && (t.am||t.pm))) d.setDate(d.getDate()-1);
+  const x0=S.days[dkey(d)];
+  if(!(x0 && (x0.am||x0.pm))) d.setDate(d.getDate()-1);
   while(true){ const x=S.days[dkey(d)]; if(x && (x.am||x.pm)){ n++; d.setDate(d.getDate()-1);} else break; }
   return n;
 }
@@ -371,95 +599,94 @@ function dayOfYear(){ const n=new Date(); return Math.floor((n - new Date(n.getF
 function renderHome(){
   const g=S.goal;
   $('goalSummary').innerHTML = g.amount
-    ? `<span class="tag">هدفي الرئيسي</span><div style="font-size:28px;font-weight:800;color:var(--gold);margin-top:6px">${esc(fmtMoney(g.amount,g.cur))}</div>
-       <div class="muted">${g.date?'قبل '+fmtDate(g.date):'لم تحدد موعداً بعد'}</div>
-       ${g.give?`<div style="margin-top:8px;font-size:14px">مقابل: ${esc(g.give)}</div>`:''}`
-    : `<h2>ابدأ من هنا 👇</h2><p class="muted">حدّد هدفك المالي: المبلغ، والموعد، وما ستقدّمه مقابله.</p><button class="full" onclick="go('goal')">🎯 حدّد هدفي</button>`;
+    ? `<span class="tag">${t('myGoal')}</span><div style="font-size:28px;font-weight:800;color:var(--gold);margin-top:6px">${esc(fmtMoney(g.amount,g.cur))}</div>
+       <div class="muted">${g.date?t('before')+fmtDate(g.date):t('noDate')}</div>
+       ${g.give?`<div style="margin-top:8px;font-size:14px">${t('inReturn')}${esc(g.give)}</div>`:''}`
+    : `<h2>${t('startHere')}</h2><p class="muted">${t('startDesc')}</p><button class="full" onclick="go('goal')">${t('setGoal')}</button>`;
   $('streak').textContent = streak();
-  if(g.date){ const diff=Math.ceil((new Date(g.date+'T23:59:59')-new Date())/864e5); $('countdown').textContent = diff>=0?diff:'انتهى'; }
+  if(g.date){ const diff=Math.ceil((new Date(g.date+'T23:59:59')-new Date())/864e5); $('countdown').textContent = diff>=0?diff:t('ended'); }
   else $('countdown').textContent='—';
   const d=day();
-  $('btnAm').className = d.am?'done':''; $('btnAm').textContent = d.am?'☀️ صباحاً ✓':'☀️ قرأته صباحاً';
-  $('btnPm').className = d.pm?'done':''; $('btnPm').textContent = d.pm?'🌙 مساءً ✓':'🌙 قرأته مساءً';
-  // آخر 30 يوماً (الأقدم يساراً)
+  $('btnAm').className = d.am?'done':''; $('btnAm').textContent = d.am?t('doneAm'):t('readAm');
+  $('btnPm').className = d.pm?'done':''; $('btnPm').textContent = d.pm?t('donePm'):t('readPm');
   let dots=''; for(let i=29;i>=0;i--){ const x=new Date(); x.setDate(x.getDate()-i); const v=S.days[dkey(x)]; const c=v?(v.am&&v.pm?'f':(v.am||v.pm?'h':'')):''; dots+=`<i class="${c}" title="${dkey(x)}"></i>`; }
   $('dots').innerHTML=dots;
   const pi=dayOfYear()%13, p=PRINCIPLES[pi];
-  $('todayPrinciple').innerHTML=`<span class="tag">مبدأ اليوم ${pi+1}/13</span><h2 style="margin-top:6px">${p.t}</h2><p class="muted">${p.d}</p><h3>✅ تمرين اليوم</h3><p>${p.a}</p>`;
+  $('todayPrinciple').innerHTML=`<span class="tag">${t('prOfDay')} ${pi+1}/13</span><h2 style="margin-top:6px">${p.t}</h2><p class="muted">${p.d}</p><h3>${t('exToday')}</h3><p>${p.a}</p>`;
   const tot=S.steps.length, dn=S.steps.filter(s=>s.done).length;
-  $('planTxt').textContent = tot? `${dn} من ${tot} خطوات منجزة` : 'لا توجد خطوات بعد';
+  $('planTxt').textContent = tot? t('stepsDone')(dn,tot) : t('noSteps');
   $('planBar').style.width = tot? (dn/tot*100)+'%' : '0';
   const nx=S.steps.filter(s=>!s.done).sort((a,b)=>(a.date||'9')<(b.date||'9')?-1:1)[0];
-  $('nextStep').innerHTML = nx? esc(nx.text)+(nx.date?` <span class="tag">${fmtDate(nx.date)}</span>`:'') : (tot?'🎉 أنجزت كل الخطوات! أضف خطوات جديدة.':'<a href="#plan" style="color:var(--gold2)">أضف خطتك</a>');
+  $('nextStep').innerHTML = nx? esc(nx.text)+(nx.date?` <span class="tag">${fmtDate(nx.date)}</span>`:'') : (tot?t('allDone'):`<a href="#plan" style="color:var(--gold2)">${t('addPlan')}</a>`);
   $('dayNote').value = d.note||'';
 }
-function toggleRead(w){ const d=day(); d[w]=!d[w]; save(); renderHome(); if(d[w]) toast(d.am&&d.pm?'ممتاز! أكملت قراءة اليوم 🔥':'أحسنت ✓'); }
+function toggleRead(w){ const d=day(); d[w]=!d[w]; save(); renderHome(); if(d[w]) toast(d.am&&d.pm?t('readBoth'):t('wellDone')); }
 let noteT; function saveNote(){ clearTimeout(noteT); noteT=setTimeout(()=>{ day().note=$('dayNote').value; save(); },400); }
 function showStatement(){
   const s=S.goal.statement;
-  if(!s){ go('goal'); toast('اكتب هدفك أولاً'); return; }
-  modal(`<h2 style="margin-bottom:10px;color:var(--gold2)">📜 بياني</h2><div class="statement">${esc(s)}</div><p class="muted" style="margin-top:10px">اقرأه بصوت عالٍ وتخيّل أنك حققته.</p><button class="full" onclick="closeModal()">إغلاق</button>`);
+  if(!s){ go('goal'); toast(t('writeGoalFirst')); return; }
+  modal(`<h2 style="margin-bottom:10px;color:var(--gold2)">${t('myStmt')}</h2><div class="statement">${esc(s)}</div><p class="muted" style="margin-top:10px">${t('readAloud')}</p><button class="full" onclick="closeModal()">${t('close')}</button>`);
 }
 
-/* ================= الهدف ================= */
+/* ================= Goal ================= */
 function renderGoal(){
   const g=S.goal; $('gAmount').value=g.amount; $('gCur').value=g.cur||'€'; $('gGive').value=g.give; $('gDate').value=g.date; $('gPlan').value=g.plan; $('gWhy').value=g.why; $('gStatement').value=g.statement;
 }
 function buildStatement(g){
-  const lines=[];
-  lines.push(`في موعد أقصاه ${g.date?fmtDate(g.date):'[الموعد]'}، سيكون بحوزتي مبلغ ${g.amount?fmtMoney(g.amount,g.cur):'[المبلغ]'}، يأتيني تدريجياً بكميات متزايدة.`);
-  lines.push(`ومقابل هذا المال سأقدّم: ${g.give||'[ما ستقدّمه]'}، بأفضل ما أستطيع من جودة وأمانة.`);
-  if(g.plan) lines.push(`وخطتي للوصول إليه: ${g.plan}`);
-  if(g.why) lines.push(`أريد هذا المال لأن: ${g.why}`);
-  lines.push('أؤمن بأن هذا المال سيكون بين يديّ، وأراه الآن بعين خيالي. أبدأ العمل بخطتي اليوم ولا أؤجّل.');
+  const s=t('stmt'), lines=[];
+  lines.push(s.l1(g.date?fmtDate(g.date):s.d, g.amount?fmtMoney(g.amount,g.cur):s.a));
+  lines.push(s.l2(g.give||s.g));
+  if(g.plan) lines.push(s.l3(g.plan));
+  if(g.why) lines.push(s.l4(g.why));
+  lines.push(s.l5);
   return lines.join('\n\n');
 }
 function saveGoal(){
   const g=S.goal; g.amount=$('gAmount').value; g.cur=$('gCur').value; g.give=$('gGive').value.trim(); g.date=$('gDate').value; g.plan=$('gPlan').value.trim(); g.why=$('gWhy').value.trim();
-  if(!g.amount||!g.date){ toast('أدخل المبلغ والموعد على الأقل'); return; }
-  g.statement=buildStatement(g); save(); renderGoal(); toast('تم حفظ الهدف وكتابة البيان ✓');
+  if(!g.amount||!g.date){ toast(t('needAmountDate')); return; }
+  g.statement=buildStatement(g); save(); renderGoal(); toast(t('goalSaved'));
 }
-function regenStatement(){ S.goal.statement=buildStatement(S.goal); save(); renderGoal(); toast('أعيدت الصياغة'); }
+function regenStatement(){ S.goal.statement=buildStatement(S.goal); save(); renderGoal(); toast(t('regenDone')); }
 let stT; function saveStatement(){ clearTimeout(stT); stT=setTimeout(()=>{ S.goal.statement=$('gStatement').value; save(); },400); }
 
-/* ================= المبادئ ================= */
+/* ================= Principles ================= */
 let openPr=-1;
 function renderPrinciples(){
   const sum=PRINCIPLES.reduce((a,_,i)=>a+(S.pr[i]||0),0);
-  $('prBar').style.width=(sum/65*100)+'%'; $('prTxt').textContent=`مجموع تقييمك: ${sum} من 65`;
+  $('prBar').style.width=(sum/65*100)+'%'; $('prTxt').textContent=t('score')(sum);
   $('prList').innerHTML=PRINCIPLES.map((p,i)=>{
     const r=S.pr[i]||0;
     return `<div class="card pr ${openPr===i?'open':''}" onclick="togglePr(${i},event)">
       <div class="head"><div class="num">${i+1}</div><div style="flex:1"><b>${p.t}</b><div class="muted" style="font-size:12px">${'★'.repeat(r)}${'☆'.repeat(5-r)}</div></div><span class="muted">${openPr===i?'▲':'▼'}</span></div>
-      <div class="body"><p>${p.d}</p><h3>✅ التمرين العملي</h3><p class="muted">${p.a}</p>
-        <h3>كم تطبّق هذا المبدأ؟</h3>
+      <div class="body"><p>${p.d}</p><h3>${t('exercise')}</h3><p class="muted">${p.a}</p>
+        <h3>${t('howMuch')}</h3>
         <div class="stars">${[1,2,3,4,5].map(n=>`<span class="${n<=r?'on':''}" onclick="ratePr(${i},${n},event)">★</span>`).join('')}</div></div></div>`;
   }).join('');
 }
 function togglePr(i,e){ openPr = openPr===i?-1:i; renderPrinciples(); }
 function ratePr(i,n,e){ e.stopPropagation(); S.pr[i] = S.pr[i]===n?0:n; save(); renderPrinciples(); }
 
-/* ================= الخطة ================= */
+/* ================= Plan ================= */
 function renderPlan(){
   const st=[...S.steps].sort((a,b)=>(a.done-b.done)||((a.date||'9')<(b.date||'9')?-1:1));
   $('stepsList').innerHTML = st.length? st.map(s=>{
     const late = !s.done && s.date && s.date<todayKey();
-    return `<div class="check ${s.done?'is-done':''}"><input type="checkbox" ${s.done?'checked':''} onchange="toggleStep('${s.id}')"><span class="t">${esc(s.text)}${s.date?` <span class="tag" style="${late?'color:var(--red)':''}">${fmtDate(s.date)}${late?' متأخرة':''}</span>`:''}</span><button class="x" onclick="del('steps','${s.id}')">×</button></div>`;
-  }).join('') : '<div class="empty">لا توجد خطوات بعد</div>';
+    return `<div class="check ${s.done?'is-done':''}"><input type="checkbox" ${s.done?'checked':''} onchange="toggleStep('${s.id}')"><span class="t">${esc(s.text)}${s.date?` <span class="tag" style="${late?'color:var(--red)':''}">${fmtDate(s.date)}${late?t('late'):''}</span>`:''}</span><button class="x" onclick="del('steps','${s.id}')">×</button></div>`;
+  }).join('') : `<div class="empty">${t('noSteps')}</div>`;
   $('revList').innerHTML = S.revs.map(r=>`<div class="list-item"><div class="t"><span class="tag">${fmtDate(r.date)}</span><div>${esc(r.text)}</div></div><button class="x" onclick="del('revs','${r.id}')">×</button></div>`).join('');
   $('decList').innerHTML = S.decs.map(r=>`<div class="list-item"><div class="t"><span class="tag">${fmtDate(r.date)}</span> ${esc(r.text)}</div><button class="x" onclick="del('decs','${r.id}')">×</button></div>`).join('');
-  $('teamList').innerHTML = S.team.length? S.team.map(m=>`<div class="list-item"><div class="t"><b>${esc(m.name)}</b> <span class="muted">— ${esc(m.role)}</span></div><button class="x" onclick="del('team','${m.id}')">×</button></div>`).join('') : '<div class="empty">لم تضف أحداً بعد</div>';
+  $('teamList').innerHTML = S.team.length? S.team.map(m=>`<div class="list-item"><div class="t"><b>${esc(m.name)}</b> <span class="muted">— ${esc(m.role)}</span></div><button class="x" onclick="del('team','${m.id}')">×</button></div>`).join('') : `<div class="empty">${t('noTeam')}</div>`;
   $('mtList').innerHTML = S.meets.map(r=>`<div class="list-item"><div class="t"><span class="tag">${fmtDate(r.date)}</span><div>${esc(r.text)}</div></div><button class="x" onclick="del('meets','${r.id}')">×</button></div>`).join('');
 }
-function addStep(){ const t=$('newStep').value.trim(); if(!t) return; S.steps.push({id:uid(),text:t,date:$('newStepDate').value,done:false}); $('newStep').value=''; $('newStepDate').value=''; save(); renderPlan(); }
-function toggleStep(id){ const s=S.steps.find(x=>x.id===id); s.done=!s.done; save(); renderPlan(); if(s.done) toast('خطوة إلى الأمام 💪'); }
-function addRevision(){ const t=$('revText').value.trim(); if(!t) return; S.revs.unshift({id:uid(),date:todayKey(),text:t}); $('revText').value=''; save(); renderPlan(); toast('الهزيمة المؤقتة ليست فشلاً دائماً'); }
-function addDecision(){ const t=$('decText').value.trim(); if(!t) return; S.decs.unshift({id:uid(),date:todayKey(),text:t}); $('decText').value=''; save(); renderPlan(); toast('قرار مسجّل ✓'); }
+function addStep(){ const v=$('newStep').value.trim(); if(!v) return; S.steps.push({id:uid(),text:v,date:$('newStepDate').value,done:false}); $('newStep').value=''; $('newStepDate').value=''; save(); renderPlan(); }
+function toggleStep(id){ const s=S.steps.find(x=>x.id===id); s.done=!s.done; save(); renderPlan(); if(s.done) toast(t('stepFwd')); }
+function addRevision(){ const v=$('revText').value.trim(); if(!v) return; S.revs.unshift({id:uid(),date:todayKey(),text:v}); $('revText').value=''; save(); renderPlan(); toast(t('revToast')); }
+function addDecision(){ const v=$('decText').value.trim(); if(!v) return; S.decs.unshift({id:uid(),date:todayKey(),text:v}); $('decText').value=''; save(); renderPlan(); toast(t('decToast')); }
 function addMember(){ const n=$('tmName').value.trim(); if(!n) return; S.team.push({id:uid(),name:n,role:$('tmRole').value.trim()}); $('tmName').value=''; $('tmRole').value=''; save(); renderPlan(); }
-function addMeeting(){ const t=$('mtText').value.trim(); if(!t) return; S.meets.unshift({id:uid(),date:todayKey(),text:t}); $('mtText').value=''; save(); renderPlan(); }
+function addMeeting(){ const v=$('mtText').value.trim(); if(!v) return; S.meets.unshift({id:uid(),date:todayKey(),text:v}); $('mtText').value=''; save(); renderPlan(); }
 function del(list,id){ S[list]=S[list].filter(x=>x.id!==id); save(); render(currentView()); }
 
-/* ================= المخاوف ================= */
+/* ================= Fears ================= */
 function renderFears(){
   $('fearList').innerHTML = FEARS.map((f,i)=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)">
     <div class="row"><b style="flex:1">${f.t}</b><span class="fear-score" id="fs${i}">${S.fears[i]}</span></div>
@@ -468,23 +695,25 @@ function renderFears(){
   $('fearHist').innerHTML = S.fearHist.length ? S.fearHist.map((h,idx)=>{
     const tot=h.s.reduce((a,b)=>a+b,0); const prev=S.fearHist[idx+1]; const pt=prev?prev.s.reduce((a,b)=>a+b,0):null;
     const top=h.s.indexOf(Math.max(...h.s));
-    return `<div class="list-item"><div class="t"><span class="tag">${fmtDate(h.date)}</span> المجموع <b style="color:var(--gold)">${tot}/60</b>
-      ${pt!==null?` <span style="color:${tot<=pt?'var(--green)':'var(--red)'}">${tot<pt?'▼ تحسّن':tot>pt?'▲ ارتفع':'= ثابت'}</span>`:''}
-      <div class="muted" style="font-size:13px">أقوى خوف: ${FEARS[top].t}</div></div></div>`;
-  }).join('') : '<div class="empty">لا توجد نتائج محفوظة</div>';
+    return `<div class="list-item"><div class="t"><span class="tag">${fmtDate(h.date)}</span> ${t('total')} <b style="color:var(--gold)">${tot}/60</b>
+      ${pt!==null?` <span style="color:${tot<=pt?'var(--green)':'var(--red)'}">${tot<pt?t('improved'):tot>pt?t('rose'):t('same')}</span>`:''}
+      <div class="muted" style="font-size:13px">${t('strongest')}${FEARS[top].t}</div></div></div>`;
+  }).join('') : `<div class="empty">${t('noResults')}</div>`;
 }
-function saveFears(){ S.fearHist.unshift({date:todayKey(),s:[...S.fears]}); save(); renderFears(); toast('تم الحفظ — أعد الاختبار بعد شهر'); }
+function saveFears(){ S.fearHist.unshift({date:todayKey(),s:[...S.fears]}); save(); renderFears(); toast(t('fearSaved')); }
 
-/* ================= الإعدادات ================= */
+/* ================= Settings ================= */
 function exportData(){ copyText(JSON.stringify(S)); }
 function importData(){
-  try { const o=JSON.parse($('importBox').value); if(!o||typeof o!=='object'||!o.goal) throw 0; S=Object.assign(blank(),o); save(); $('importBox').value=''; toast('تم الاستيراد ✓'); go('home'); }
-  catch(e){ toast('البيانات غير صالحة'); }
+  try { const o=JSON.parse($('importBox').value); if(!o||typeof o!=='object'||!o.goal) throw 0; S=Object.assign(blank(),o); save(); $('importBox').value=''; toast(t('imported')); go('home'); }
+  catch(e){ toast(t('badData')); }
 }
-function askReset(){ modal('<h2 style="margin-bottom:8px">متأكد؟</h2><p class="muted">سيُحذف هدفك وخطتك وكل سجلّاتك من هذا الجهاز.</p><div class="row" style="margin-top:14px"><button class="danger" style="flex:1" onclick="doReset()">نعم، احذف</button><button class="ghost" style="flex:1" onclick="closeModal()">إلغاء</button></div>'); }
-function doReset(){ S=blank(); save(); closeModal(); go('home'); toast('بدأت من جديد'); }
+function askReset(){ modal(`<h2 style="margin-bottom:8px">${t('sure')}</h2><p class="muted">${t('resetWarn')}</p><div class="row" style="margin-top:14px"><button class="danger" style="flex:1" onclick="doReset()">${t('yesDel')}</button><button class="ghost" style="flex:1" onclick="closeModal()">${t('cancel')}</button></div>`); }
+function doReset(){ S=blank(); save(); closeModal(); go('home'); toast(t('fresh')); }
 
-/* ================= الاشتراك ================= */
+/*POLAR_START*/
+const PAY_NOTE=' · Polar (Merchant of Record)';
+/* ================= Subscription (web version only) ================= */
 const BUY_URL='https://buy.polar.sh/polar_cl_LSdNPmteOAcDJHqUw34SCIHLPk1fXQXqts0Qx3pBS6B';
 const ORG_ID='1f421f53-8933-4f0c-8958-b93486fba166';
 const TRIAL_DAYS=7, RECHECK=3*864e5, GRACE=10*864e5, LKEY='tgr_lic';
@@ -502,30 +731,30 @@ async function checkKey(k){
   const j=await r.json(); return j.status==='granted';
 }
 function subHtml(){
-  if(hasSub()) return `<h2>👑 اشتراكك مفعّل</h2><p class="muted">شكراً لك! المفتاح: <span style="direction:ltr;display:inline-block">${esc(L.key.slice(0,8))}…</span></p><button class="ghost small" style="margin-top:8px" onclick="removeKey()">إزالة المفتاح من هذا الجهاز</button>`;
+  if(hasSub()) return `<h2>${t('subOn')}</h2><p class="muted">${t('thanksKey')}<span style="direction:ltr;display:inline-block">${esc(L.key.slice(0,8))}…</span></p><button class="ghost small" style="margin-top:8px" onclick="removeKey()">${t('removeKey')}</button>`;
   const tl=trialLeft();
-  return `<h2>👑 اشترك في «فكّر تصبح غنياً»</h2>
-  <p class="muted">${tl>0?`أنت في التجربة المجانية — باقٍ <b class="ok">${tl}</b> ${tl===1?'يوم':'أيام'}.`:'انتهت تجربتك المجانية (7 أيام).'}</p>
-  <p style="margin-top:6px">كل ميزات التطبيق بـ <b style="color:var(--gold)">4.99$ شهرياً</b>. يمكنك إلغاء الاشتراك في أي وقت.</p>
-  <a class="buy" href="${BUY_URL}" target="_blank" rel="noopener">اشترك الآن 🔓</a>
-  <p class="muted" style="font-size:13px;margin-top:12px">بعد الدفع يصلك <b>مفتاح الاشتراك</b> (يبدأ بـ TGR) على بريدك الإلكتروني. ألصقه هنا:</p>
-  <div class="keyrow"><input class="keyIn" placeholder="TGR-XXXX-XXXX" autocomplete="off"><button onclick="activate(this)">تفعيل</button></div>
+  return `<h2>${t('subTitle')}</h2>
+  <p class="muted">${tl>0?t('trialLeft')(tl):t('trialOver')}</p>
+  <p style="margin-top:6px">${t('allFeatures')}</p>
+  <a class="buy" href="${BUY_URL}" target="_blank" rel="noopener">${t('subNow')}</a>
+  <p class="muted" style="font-size:13px;margin-top:12px">${t('keyHint')}</p>
+  <div class="keyrow"><input class="keyIn" placeholder="TGR-XXXX-XXXX" autocomplete="off"><button onclick="activate(this)">${t('activate')}</button></div>
   <p class="muted keyMsg" style="font-size:13px;margin-top:6px"></p>`;
 }
 async function activate(btn){
   const box=btn.closest('.card'), k=box.querySelector('.keyIn').value.trim(), msg=box.querySelector('.keyMsg');
-  if(!/^TGR-/i.test(k)){ msg.innerHTML='<span class="bad">المفتاح يجب أن يبدأ بـ TGR</span>'; return; }
-  btn.disabled=true; msg.textContent='جارٍ التحقق…';
+  if(!/^TGR-/i.test(k)){ msg.innerHTML=`<span class="bad">${t('keyMustTGR')}</span>`; return; }
+  btn.disabled=true; msg.textContent=t('checking');
   try{ const ok=await checkKey(k);
-    if(ok){ L.key=k; L.ok=true; L.okAt=L.checked=Date.now(); saveL(); toast('تم تفعيل اشتراكك 👑'); applyAccess(); }
-    else msg.innerHTML='<span class="bad">المفتاح غير صالح أو انتهى الاشتراك. تأكد من المفتاح أو جدّد اشتراكك.</span>';
-  }catch(e){ msg.innerHTML='<span class="bad">تعذّر الاتصال. تأكد من الإنترنت وحاول مرة أخرى.</span>'; }
+    if(ok){ L.key=k; L.ok=true; L.okAt=L.checked=Date.now(); saveL(); toast(t('subActivated')); applyAccess(); }
+    else msg.innerHTML=`<span class="bad">${t('keyInvalid')}</span>`;
+  }catch(e){ msg.innerHTML=`<span class="bad">${t('netErr')}</span>`; }
   btn.disabled=false;
 }
 function removeKey(){ L.key=''; L.ok=false; saveL(); applyAccess(); }
 function applyAccess(){
   const tl=trialLeft(), sub=hasSub(), bar=$('trialBar');
-  if(!sub && tl>0){ bar.style.display='flex'; bar.innerHTML=`🎁 تجربة مجانية: باقٍ ${tl} ${tl===1?'يوم':'أيام'}<a onclick="go('settings')">اشترك</a>`; }
+  if(!sub && tl>0){ bar.style.display='flex'; bar.innerHTML=`${t('trialBar')(tl)}<a onclick="go('settings')">${t('subscribe')}</a>`; }
   else bar.style.display='none';
   $('subCard').innerHTML=subHtml();
   if(allowed()) $('lock').classList.remove('show');
@@ -535,14 +764,18 @@ async function recheck(){
   if(!L.key || Date.now()-L.checked < RECHECK) return;
   try{ const ok=await checkKey(L.key); L.checked=Date.now(); if(ok){L.ok=true;L.okAt=Date.now();} else L.ok=false; saveL(); applyAccess(); }catch(e){}
 }
+/*POLAR_END*/
 
-/* ================= التشغيل ================= */
+/* ================= Start ================= */
 function currentView(){ const a=document.querySelector('.view.active'); return a?a.id.slice(2):'home'; }
 function render(v){ ({home:renderHome,goal:renderGoal,principles:renderPrinciples,plan:renderPlan,fears:renderFears}[v]||(()=>{}))(); }
-$('today').textContent = new Date().toLocaleDateString('ar-SY-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+applyLang();
 go(location.hash.slice(1)||'home');
-applyAccess(); recheck();
-if(new URLSearchParams(location.search).get('paid')){ history.replaceState(null,'',location.pathname+location.hash); go('settings'); toast('✅ شكراً لاشتراكك! انسخ المفتاح من بريدك وألصقه هنا'); }
+if(STORE){ $('subCard').remove(); }
+else {
+  applyAccess(); recheck();
+  if(new URLSearchParams(location.search).get('paid')){ history.replaceState(null,'',location.pathname+location.hash); go('settings'); toast(t('paidThanks')); }
+}
 </script>
 </body>
 </html>

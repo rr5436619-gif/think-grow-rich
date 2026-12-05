@@ -1,0 +1,4 @@
+ios/App/www/
+ios/App/*.xcodeproj/
+ios/App/Info.plist
+ios/App/Resources/
